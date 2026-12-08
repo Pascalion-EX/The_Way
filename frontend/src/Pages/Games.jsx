@@ -184,6 +184,9 @@ const Games = () => {
                     >
                       {/* Image */}
                       <ContentImage
+                        thumbnail
+                        loading="lazy"
+                        decoding="async"
                         src={game.image}
                         alt={game.name}
                         className="h-40 w-full object-cover sm:h-48 lg:h-56"

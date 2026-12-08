@@ -171,6 +171,9 @@ const Activities = () => {
                   >
                     {/* Image */}
                     <ContentImage
+                      thumbnail
+                      loading="lazy"
+                      decoding="async"
                       src={activity.image}
                       alt={activity.name}
                       className="h-40 w-full object-cover sm:h-48 lg:h-56"

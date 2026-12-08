@@ -65,7 +65,7 @@ for (const page of ["Lessons", "Games", "Activities", "Chants", "Camps"]) {
       React.createElement(AppContent.Provider, { value: { backendUrl: "", userData: { role: ["servant"] }, isLoggedin: true } },
         React.createElement(Page))));
     assert.match(html, /Card (?:name|title)/);
-    if (page === "Lessons") {
+    if (["Lessons", "Games", "Activities"].includes(page)) {
       assert.match(html, /src="\/api\/uploads\/thumbnails\/v1\/a{64}\.webp"/);
       assert.match(html, /loading="lazy"/);
       assert.match(html, /decoding="async"/);
