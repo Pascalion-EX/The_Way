@@ -25,6 +25,7 @@ import { startEmailWorker } from "./services/emailQueue.js";
 import transporter from "./config/nodemailer.js";
 import { requestMetrics, startRuntimeMetrics } from "./middleware/requestMetrics.js";
 import uploadRouter, { createUploadedImagesRouter } from "./routes/uploadRoutes.js";
+import { createSharePreviewRouter } from "./routes/sharePreviewRoutes.js";
 import { ensureUploadsDirectory } from "./services/imageUploads.js";
 
 const app = express();
@@ -56,6 +57,7 @@ app.use(cookieParser());
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use("/api/uploads", uploadRouter);
 app.use("/uploads", createUploadedImagesRouter());
+app.use("/_share-preview", createSharePreviewRouter());
 
 app.get("/", (req, res) => res.send("API IS WORKING!, and nodeman is working"));
 app.get("/health/live", (req, res) => res.json({ status: "ok" }));

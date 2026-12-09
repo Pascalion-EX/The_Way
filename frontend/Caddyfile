@@ -48,6 +48,41 @@
 		}
 	}
 
+	@sharePreview path_regexp ^/_share-preview/(?i:lessons|games|activities)/[a-fA-F0-9]{24}/?$
+	handle @sharePreview {
+		reverse_proxy api:4000 api2:4000 {
+			header_up -Cookie
+			header_up -Authorization
+			transport http {
+				dial_timeout 500ms
+				response_header_timeout 1500ms
+			}
+			@unavailable status 3xx 4xx 5xx
+			handle_response @unavailable {
+				respond "" 200
+			}
+		}
+	}
+
+	# Add Open Graph tags to the initial HTML for shared detail URLs.
+	@sharedContent {
+		method GET HEAD
+		path_regexp ^/(?i:lessons|games|activities)/[a-fA-F0-9]{24}/?$
+	}
+	handle @sharedContent {
+		root * /srv
+		header Cache-Control "no-cache"
+		request_header -If-None-Match
+		request_header -If-Modified-Since
+		request_header -Range
+		request_header -Caddy-Templates-Include
+		templates {
+			between "<!--#" "#-->"
+		}
+		rewrite * /index.html
+		file_server
+	}
+
 	# Let direct links/reloads such as /lessons/ID reach React Router.
 	handle {
 		root * /srv
@@ -58,8 +93,13 @@
 
 	# A failed chunk request must not be cached as immutable for a year.
 	handle_errors {
-		header Cache-Control "no-store"
-		respond "{err.status_code} {err.status_text}" {err.status_code}
+		handle @sharePreview {
+			respond "" 200
+		}
+		handle {
+			header Cache-Control "no-store"
+			respond "{err.status_code} {err.status_text}" {err.status_code}
+		}
 	}
 }
 
