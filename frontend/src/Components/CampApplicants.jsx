@@ -21,7 +21,7 @@ function PaymentScreenshotImage({ source }) {
   if (!url) return <p role="status" className="mt-2 text-sm text-gray-500">Loading screenshot...</p>;
   return (
     <div className="mt-3 space-y-2">
-      <img src={url} alt="Submitted payment screenshot" className="max-h-96 max-w-full rounded-xl border border-gray-200 object-contain" />
+      <img src={url} alt="Submitted payment screenshot" className="block h-96 w-full rounded-xl border border-gray-200 object-scale-down" />
       <a href={url} target="_blank" rel="noreferrer" className="inline-block text-sm font-medium text-indigo-700">Open screenshot full size</a>
     </div>
   );

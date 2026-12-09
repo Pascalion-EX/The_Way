@@ -13,7 +13,7 @@ import Navbar from "@/Components/Navbar.jsx";
   const DesktopVisual = () => (
     <div className="relative hidden overflow-hidden lg:block">
 
-      <div className="relative z-10 flex h-full items-center justify-center px-12">
+      <div className="relative z-10 flex h-screen items-center justify-center px-12">
         <div className="max-w-md">
           <p className="text-sm font-medium uppercase tracking-[0.3em] text-gray-700 drop-shadow-md">
             Saint George Church Trips

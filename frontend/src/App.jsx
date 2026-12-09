@@ -91,7 +91,7 @@ const App = () => {
         className="!z-[99999]"
       />
 
-      <div className="relative z-10 flex flex-1 flex-col">
+      <div className="app-content relative z-10 flex flex-1 flex-col">
       <Suspense fallback={<div className="page-loading flex items-center justify-center" role="status">Loading page…</div>}>
       <Routes>
         {/* =========================

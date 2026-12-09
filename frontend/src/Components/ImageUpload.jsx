@@ -64,7 +64,7 @@ export default function ImageUpload({ value, onChange, onUploadingChange, requir
       {error && <p id={`${id}-error`} role="alert" className="text-sm text-red-600">{error}</p>}
       {value && (
         <div className="space-y-2">
-          <ContentImage src={value} alt={`${label} preview`} className="max-h-48 max-w-full rounded-xl border border-gray-200 object-contain" />
+          <ContentImage src={value} alt={`${label} preview`} className="block h-48 w-full rounded-xl border border-gray-200 object-scale-down" />
           {!required && <button type="button" disabled={disabled || uploading} onClick={() => { onChange(""); setError(""); }} className="text-sm font-medium text-red-600 disabled:opacity-60">Remove image</button>}
         </div>
       )}

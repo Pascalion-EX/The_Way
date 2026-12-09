@@ -470,12 +470,12 @@ const roleOptions = [
                   >
                     {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
                   </button>
+                  {state === "Login" && (
+                    <p id="login-password-error" aria-live="polite" className="mt-2 min-h-5 text-sm text-red-700">
+                      {invalidCredentials && "Invalid email or password."}
+                    </p>
+                  )}
                 </div>
-                {invalidCredentials && (
-                  <p id="login-password-error" role="alert" className="text-sm text-red-700">
-                    Invalid email or password.
-                  </p>
-                )}
 {state === "Sign Up" && <p id="password-guidance" className="text-xs text-gray-600">{PASSWORD_HINT}</p>}
 {state === "Sign Up" && (
   <div className="relative w-full">
@@ -638,13 +638,11 @@ const roleOptions = [
                 disabled={loading || (state === "Sign Up" && !acceptedTerms)}
                 className="h-12 w-full rounded-xl bg-indigo-600 text-sm font-medium text-white shadow-md transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {loading
-                  ? state === "Login"
-                    ? "Logging in..."
-                    : "Creating..."
-                  : state === "Login"
-                    ? "Continue"
-                    : "Create account"}
+                {loading ? (
+                  <span key="pending">{state === "Login" ? "Logging in..." : "Creating..."}</span>
+                ) : (
+                  <span key="ready">{state === "Login" ? "Continue" : "Create account"}</span>
+                )}
               </button>
             </form>
 

@@ -341,7 +341,7 @@ test("slide images follow the selected prayer slide and language in normal and p
     assert.match(nodeText(viewer.tree), /Second slide/);
     viewer.button("Projector Mode").props.onClick(); viewer.render();
     assert.equal(image().props.src, images[1]);
-    assert.match(image().props.className, /max-h-\[60vh\]/);
+    assert.ok(image().props.className.split(/\s+/).includes("h-[60vh]"));
     viewer.button("Exit Projector").props.onClick(); viewer.render();
     viewer.button("English").props.onClick(); viewer.render(); viewer.render();
     assert.equal(image(), null);

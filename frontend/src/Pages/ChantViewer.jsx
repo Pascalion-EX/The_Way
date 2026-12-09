@@ -359,7 +359,7 @@ const ChantViewer = ({ contentType = "chant" }) => {
 
             <div className={slide?.image ? "grid w-full max-w-6xl items-center gap-6 md:grid-cols-2" : "flex w-full justify-center"}>
               {slide?.image && <ContentImage src={slide.image} alt={`${chant.title} — slide ${currentSlide + 1}`}
-                className={`mx-auto w-full rounded-xl object-contain ${projectorMode ? "max-h-[60vh]" : "max-h-96"}`} />}
+                className={`mx-auto w-full rounded-xl object-contain ${projectorMode ? "h-[60vh]" : "h-64 sm:h-96"}`} />}
               {(slide?.text || !slide?.image) && <p
                 dir={language === "arabic" ? "rtl" : "ltr"}
                 className={`${projectorMode ? "text-4xl md:text-6xl max-w-6xl" : "text-2xl md:text-4xl max-w-5xl"} min-w-0 break-words leading-relaxed whitespace-pre-line font-semibold`}

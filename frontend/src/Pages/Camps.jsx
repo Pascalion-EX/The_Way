@@ -333,7 +333,7 @@ const handleNotifySubmit = async (e) => {
       <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2 bg-transparent">
         <div className="relative hidden overflow-hidden lg:block">
 
-          <div className="relative z-10 flex h-full items-center justify-center px-12">
+          <div className="relative z-10 flex h-screen items-center justify-center px-12">
             <div className="max-w-md">
               <p className="text-sm font-medium uppercase tracking-[0.3em] text-gray-700 drop-shadow-md">
                 Saint George Church Trips & Camps
@@ -407,9 +407,9 @@ const handleNotifySubmit = async (e) => {
               )}
             </div>
 
-            <div className="mt-8 sm:mt-10">
-              {loading ? (
-                <p className="text-sm text-gray-500">Loading trips...</p>
+            <div aria-busy={loading} className="mt-8 sm:mt-10">
+              {loading && camps.length === 0 ? (
+                <p role="status" className="text-sm text-gray-500">Loading trips...</p>
               ) : camps.length === 0 ? (
                 <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5 text-sm text-gray-600 sm:p-6">
                   No trips found.

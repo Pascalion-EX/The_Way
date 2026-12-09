@@ -19,7 +19,7 @@ import Navbar from "@/Components/Navbar.jsx";
 const DesktopVisual = () => (
   <div className="relative hidden overflow-hidden lg:block">
 
-    <div className="relative z-10 flex h-full items-center justify-center px-12">
+    <div className="relative z-10 flex h-screen items-center justify-center px-12">
       <div className="max-w-md">
         <p className="text-sm font-medium uppercase tracking-[0.3em] text-gray-700">
           Saint George Church Activities
@@ -217,8 +217,8 @@ const EditActivities = () => {
         <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2 bg-transparent">
           <DesktopVisual />
 
-          <main className="min-w-0 flex items-center justify-center px-4 pt-40 sm:px-8 lg:px-16">
-            <div className="w-full max-w-3xl rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+          <main className="min-w-0 px-4 pb-12 pt-40 sm:px-8 lg:px-12 lg:pb-28 lg:pt-36 xl:px-16">
+            <div className="mx-auto w-full max-w-4xl rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
               <p className="text-sm text-gray-500">
                 Loading activity...
               </p>
@@ -243,8 +243,8 @@ const EditActivities = () => {
         <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2 bg-transparent">
           <DesktopVisual />
 
-          <main className="min-w-0 flex items-center justify-center px-4 pt-40 sm:px-8 lg:px-16">
-            <div className="w-full max-w-3xl rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+          <main className="min-w-0 px-4 pb-12 pt-40 sm:px-8 lg:px-12 lg:pb-28 lg:pt-36 xl:px-16">
+            <div className="mx-auto w-full max-w-4xl rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
               <h1 className="text-3xl font-semibold">
                 Activity not found
               </h1>

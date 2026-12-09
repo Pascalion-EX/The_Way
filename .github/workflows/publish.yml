@@ -47,6 +47,14 @@ jobs:
           VITE_BACKEND_URL: ""
         run: npm run build --prefix frontend
 
+      - name: Install Chromium for browser tests
+        run: npm exec --prefix frontend -- playwright install --with-deps chromium --only-shell
+
+      - name: Check cumulative layout shift
+        env:
+          CLS_DIST_DIR: ${{ github.workspace }}/frontend/dist
+        run: npm run test:cls
+
   publish:
     needs: checks
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

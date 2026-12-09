@@ -99,8 +99,8 @@ const Chants = () => {
             </button>
           </div>
 
-          {loading ? (
-            <div className="text-center py-16 text-gray-600 font-semibold">
+          {loading && chants.length === 0 ? (
+            <div role="status" className="text-center py-16 text-gray-600 font-semibold">
               Loading chants...
             </div>
           ) : chants.length === 0 ? (
@@ -111,7 +111,7 @@ const Chants = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div aria-busy={loading} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {chants.map((chant) => (
                 <ChantCard
                   key={chant._id}

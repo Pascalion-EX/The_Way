@@ -326,9 +326,10 @@
     }
 }
 
-/* Keep pending routes as tall as the viewport so the footer does not jump.
-   CSS zoom also scales viewport lengths; compensate in every full-height shell. */
+/* Reserve a viewport for routed content so pending states cannot pull the
+   footer into view. CSS zoom also scales viewport units. */
 .app-shell,
+.app-content,
 .page-loading,
 .lessons-page,
 [data-projector-mode] {

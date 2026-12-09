@@ -122,8 +122,10 @@ const EmailVerify = () => {
         <img
           onClick={() => navigate("/")}
           src={assets.logo}
+          width="905"
+          height="873"
           alt="Logo"
-          className="w-24 cursor-pointer sm:w-28 lg:w-32"
+          className="h-auto w-24 cursor-pointer sm:w-28 lg:w-32"
         />
       </header>
 

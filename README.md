@@ -1063,6 +1063,14 @@ npm install
 The root contains `concurrently` for development scripts. PDF dependencies are
 declared in the frontend package that imports them.
 
+After installing the frontend dependencies, run the CLS checks from the repository root.
+They test the production build in Chromium at desktop and mobile sizes with delayed API and image responses.
+
+```bash
+npm exec --prefix frontend -- playwright install chromium --only-shell
+npm run test:cls
+```
+
 ### 3. Install Backend Dependencies
 
 ```bash

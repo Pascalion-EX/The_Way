@@ -152,9 +152,11 @@ const ResetPassword = () => {
       <div className="relative z-20 px-4 pt-5 sm:px-8 lg:absolute lg:left-12 lg:top-6 lg:p-0">
         <img
           src={assets.logo}
+          width="905"
+          height="873"
           alt="logo"
           onClick={() => navigate("/")}
-          className="w-24 cursor-pointer sm:w-28 lg:w-32"
+          className="h-auto w-24 cursor-pointer sm:w-28 lg:w-32"
         />
       </div>
 

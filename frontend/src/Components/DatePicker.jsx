@@ -168,13 +168,13 @@ export default function DatePicker({
                 <CalendarDays size={19} aria-hidden="true" />
               </button>
             </Popover.Trigger>
-            {clearable && (value || displayed) && (
+            {clearable && (value || displayed ? (
               <button type="button" disabled={disabled || readOnly} aria-label="Clear date"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-red-500 transition hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-30"
                 onClick={() => { setDraft(null); emitChange(""); setOpen(false); inputRef.current?.focus(); }}>
                 <X size={17} aria-hidden="true" />
               </button>
-            )}
+            ) : <span aria-hidden="true" className="size-9 shrink-0" />)}
           </div>
         </div>
       </Popover.Anchor>

@@ -7,8 +7,10 @@ export default function Pagination({ pagination, onPageChange, loading = false }
 
   return (
     <nav aria-label="Pagination" className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-gray-200 pt-5 sm:flex-row">
-      <p aria-live="polite" className="text-sm text-gray-600">
-        Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalItems)} of {totalItems}
+      <p aria-live="polite" className="w-full text-center text-sm tabular-nums text-gray-600 sm:w-auto sm:text-left">
+        <span key={`${page}:${pageSize}:${totalItems}`}>
+          Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalItems)} of {totalItems}
+        </span>
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <button type="button" className={`${buttonClass} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`} disabled={loading || page === 1} onClick={() => onPageChange(page - 1)}>Previous</button>

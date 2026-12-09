@@ -46,12 +46,12 @@ export default function Prayer() {
           <input id="prayer-search" type="search" value={search} onChange={(event) => setFilters({ search: event.target.value })}
             placeholder="Search by title..." maxLength={200}
             className="mb-8 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-gray-900" />
-          {loading ? <p role="status" className="py-12 text-center text-gray-600">Loading prayers...</p> : prayers.length === 0 ? (
+          {loading && prayers.length === 0 ? <p role="status" className="py-12 text-center text-gray-600">Loading prayers...</p> : prayers.length === 0 ? (
             <div className="rounded-2xl border border-gray-200 bg-gray-50 px-6 py-12 text-center">
               <p className="font-semibold">{search ? "No prayers match your search." : "No prayers have been added yet."}</p>
               {canManage && !search && <Link to="/prayer/new" className="mt-3 inline-block font-medium text-indigo-700">Add the first prayer</Link>}
             </div>
-          ) : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          ) : <div aria-busy={loading} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {prayers.map((prayer) => (
               <article key={prayer._id} className="flex flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 <BookOpen aria-hidden="true" className="mb-4 h-7 w-7 text-amber-600" />
