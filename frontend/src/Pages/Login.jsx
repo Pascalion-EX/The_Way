@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useRef, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { AppContent } from "../Context/AppContent.js";
 import { toast } from "react-toastify";
@@ -7,7 +7,7 @@ import { normalizeAuthEmail, newPasswordError, passwordInputError, PASSWORD_HINT
 import { TERMS_VERSION } from "../../../shared/termsOfService.mjs";
 
 import Navbar from "@/Components/Navbar.jsx";
-import { Phone } from "lucide-react";
+import { Eye, EyeOff, Phone } from "lucide-react";
 
 const DesktopVisual = () => (
   <div className="relative hidden overflow-hidden lg:block">
@@ -41,6 +41,9 @@ const Login = () => {
   const [phone, setPhone] = useState("");
   const [job, setJob] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [invalidCredentials, setInvalidCredentials] = useState(false);
+  const credentialsRevision = useRef(0);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [role, setRole] = useState("");
   const [roleOpen, setRoleOpen] = useState(false);
@@ -51,6 +54,18 @@ const roleOptions = [
 ];
 
   const [loading, setLoading] = useState(false);
+
+  const clearCredentialError = () => {
+    credentialsRevision.current += 1;
+    setInvalidCredentials(false);
+  };
+
+  const changeMode = (mode) => {
+    clearCredentialError();
+    setShowPassword(false);
+    setAcceptedTerms(false);
+    setState(mode);
+  };
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
@@ -71,7 +86,9 @@ const roleOptions = [
       return;
     }
 
+    const submittedRevision = credentialsRevision.current;
     try {
+      setInvalidCredentials(false);
       setLoading(true);
       axios.defaults.withCredentials = true;
 
@@ -111,6 +128,10 @@ const roleOptions = [
         }
       }
     } catch (error) {
+      if (state === "Login" && error.response?.status === 401) {
+        if (submittedRevision === credentialsRevision.current) setInvalidCredentials(true);
+        return;
+      }
       if (error.response?.data?.code === "ALREADY_AUTHENTICATED") {
         // Another tab may have signed in after this form was opened.
         await getAuthState();
@@ -248,7 +269,10 @@ const roleOptions = [
                   id="email-input"
                   placeholder=" "
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearCredentialError();
+                  }}
                   required
                   className="
                     peer
@@ -378,33 +402,37 @@ const roleOptions = [
               )}
                 <div className="relative w-full">
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     id="password-input"
                     autoComplete={state === "Sign Up" ? "new-password" : "current-password"}
                     minLength={state === "Sign Up" ? PASSWORD_MIN_CHARACTERS : undefined}
-                    aria-describedby={state === "Sign Up" ? "password-guidance" : undefined}
+                    aria-invalid={invalidCredentials || undefined}
+                    aria-describedby={state === "Sign Up" ? "password-guidance" : invalidCredentials ? "login-password-error" : undefined}
                     placeholder=" "
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearCredentialError();
+                    }}
                     required
-                    className="
+                    className={`
                       peer
                       h-12
                       w-full
                       rounded-xl
                       border
-                      border-gray-300
-                      bg-transparent
-                      px-4
                       pb-1
+                      pl-4
+                      pr-14
                       pt-4
                       text-sm
                       outline-none
                       transition
-                      focus:border-indigo-500
                       focus:ring-2
-                      focus:ring-indigo-500
-                    "
+                      ${invalidCredentials
+                        ? "border-red-600 bg-red-50 focus:border-red-600 focus:ring-red-600"
+                        : "border-gray-300 bg-transparent focus:border-indigo-500 focus:ring-indigo-500"}
+                    `}
                   />
 
                   <label
@@ -433,7 +461,21 @@ const roleOptions = [
                   >
                     Password
                   </label>
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-controls="password-input"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    className="absolute right-0 top-0 grid size-12 place-items-center rounded-xl text-gray-600 hover:text-indigo-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600"
+                  >
+                    {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+                  </button>
                 </div>
+                {invalidCredentials && (
+                  <p id="login-password-error" role="alert" className="text-sm text-red-700">
+                    Invalid email or password.
+                  </p>
+                )}
 {state === "Sign Up" && <p id="password-guidance" className="text-xs text-gray-600">{PASSWORD_HINT}</p>}
 {state === "Sign Up" && (
   <div className="relative w-full">
@@ -612,10 +654,7 @@ const roleOptions = [
                   Don&apos;t have an account?{" "}
                   <button
                     type="button"
-                    onClick={() => {
-                      setAcceptedTerms(false);
-                      setState("Sign Up");
-                    }}
+                    onClick={() => changeMode("Sign Up")}
                     className="font-medium text-indigo-600 hover:underline"
                   >
                     Register
@@ -626,10 +665,7 @@ const roleOptions = [
                   Already have an account?{" "}
                   <button
                     type="button"
-                    onClick={() => {
-                      setAcceptedTerms(false);
-                      setState("Login");
-                    }}
+                    onClick={() => changeMode("Login")}
                     className="font-medium text-indigo-600 hover:underline"
                   >
                     Login
