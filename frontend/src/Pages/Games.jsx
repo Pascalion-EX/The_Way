@@ -1,6 +1,8 @@
 import ContentImage from "../Components/ContentImage.jsx";
+import GameCategorySelect from "../Components/GameCategorySelect.jsx";
 import Pagination from "../Components/Pagination.jsx";
 import usePaginatedList from "../hooks/usePaginatedList.js";
+import { DEFAULT_GAME_CATEGORY } from "../../../shared/gameCategories.mjs";
 import React, { useContext, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppContent } from "../Context/AppContent.js";
@@ -9,12 +11,14 @@ import { toast } from "react-toastify";
 
 import Navbar from "@/Components/Navbar.jsx";
 
+const emptyFilters = { search: "", category: "" };
+
 const Games = () => {
   const navigate = useNavigate();
   const { backendUrl, userData, isLoggedin } = useContext(AppContent);
 
   const [search, setSearch] = useState("");
-  const [yearFilter, setYearFilter] = useState("0");
+  const [category, setCategory] = useState("");
 
   const canManageGames = useMemo(() => {
     const allowedRoles = ["pascal", "admin", "servant", "pamela"];
@@ -31,18 +35,18 @@ const Games = () => {
   const { items: games, loading, pagination, setPage, setFilters, refresh } = usePaginatedList({
     url: `${backendUrl}/api/games`,
     dataKey: "games",
-    initialFilters: { search: "", year: "" },
+    initialFilters: emptyFilters,
   });
 
   const handleSearch = (e) => {
     e.preventDefault();
-    setFilters({ search, year: yearFilter });
+    setFilters({ search: search.trim(), category });
   };
 
   const clearFilters = () => {
     setSearch("");
-    setYearFilter("0");
-    setFilters({ search: "", year: "" });
+    setCategory("");
+    setFilters(emptyFilters);
   };
 
   const deleteGameHandler = async (gameId) => {
@@ -96,68 +100,54 @@ const Games = () => {
         {/* Main Content */}
         <main className="min-w-0 px-4 pb-10 pt-40 sm:px-8 lg:px-12 lg:pb-28 lg:pt-38 xl:px-16">
           <div className="mx-auto w-full max-w-4xl rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
-            {/* Header */}
-            <div>
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                Games
-              </h1>
-
-              <p className="mt-2 text-sm leading-6 text-gray-500 sm:text-base">
-                Search games, filter them by year, and manage them based on your
-                role.
-              </p>
-            </div>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Games
+            </h1>
 
             {/* Search + Filters */}
-            <form
-              onSubmit={handleSearch}
-              className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
-            >
-              <input
-                type="text"
-                placeholder="Search by title, name, or description"
-                className="h-12 w-full rounded-xl border border-gray-300 px-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 md:col-span-2"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+            <form role="search" onSubmit={handleSearch} className="mt-6 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
+                <label className="block">
+                  <span className="mb-2 block text-sm font-medium text-gray-700">Search games</span>
+                  <input
+                    type="search"
+                    maxLength={200}
+                    placeholder="Name or keyword"
+                    className="h-12 w-full rounded-xl border border-gray-300 px-4 text-sm outline-none transition placeholder:text-gray-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                  />
+                </label>
 
-              <input
-                type="number"
-                min="0"
-                max="12"
-                step="1"
-                aria-label="Filter by year (1–12; 0 for all years)"
-                title="Year 1–12; 0 shows all years"
-                placeholder="Year 1–12 (0 = all)"
-                className="h-12 w-full rounded-xl border border-gray-300 px-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500"
-                value={yearFilter}
-                onChange={(e) => setYearFilter(e.target.value)}
-              />
+                <GameCategorySelect value={category} onChange={setCategory} includeAll />
+              </div>
 
-              <button
-                type="submit"
-                className="h-12 w-full rounded-xl bg-indigo-600 text-sm font-medium text-white shadow-md transition hover:bg-indigo-500"
-              >
-                Search
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  className="h-12 rounded-xl bg-indigo-600 px-5 text-sm font-medium text-white shadow-md transition hover:bg-indigo-500"
+                >
+                  Search
+                </button>
 
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="h-12 w-full rounded-xl border border-gray-300 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-              >
-                Clear
-              </button>
-
-              {canManageGames && (
                 <button
                   type="button"
-                  onClick={() => navigate("/create-game")}
-                  className="h-12 w-full rounded-xl bg-black text-sm font-medium text-white shadow-md transition hover:bg-gray-700 md:col-span-2 xl:col-span-1"
+                  onClick={clearFilters}
+                  className="h-12 rounded-xl border border-gray-300 px-5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                 >
-                  Create Game
+                  Clear filters
                 </button>
-              )}
+
+                {canManageGames && (
+                  <button
+                    type="button"
+                    onClick={() => navigate("/create-game")}
+                    className="h-12 rounded-xl bg-black px-5 text-sm font-medium text-white shadow-md transition hover:bg-gray-700 sm:ml-auto"
+                  >
+                    Create Game
+                  </button>
+                )}
+              </div>
             </form>
 
             {/* Permission Notice */}
@@ -168,11 +158,11 @@ const Games = () => {
             )}
 
             {/* Games */}
-            <section aria-busy={loading} className="mt-8 sm:mt-10">
+            <section aria-label="Game results" aria-busy={loading} className="mt-8 sm:mt-10">
               {loading && games.length === 0 ? (
                 <p role="status" className="text-sm text-gray-500">Loading games...</p>
               ) : games.length === 0 ? (
-                <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5 text-sm text-gray-600 sm:p-6">
+                <div role="status" className="rounded-2xl border border-gray-200 bg-gray-50 p-5 text-sm text-gray-600 sm:p-6">
                   No games found.
                 </div>
               ) : (
@@ -199,6 +189,7 @@ const Games = () => {
                             <h3 className="break-words text-xl font-semibold text-gray-900 sm:text-2xl">
                               {game.name}
                             </h3>
+                            <p className="mt-1 text-sm text-gray-600">{game.category ?? DEFAULT_GAME_CATEGORY}</p>
                           </div>
 
                           {canManageGames && (

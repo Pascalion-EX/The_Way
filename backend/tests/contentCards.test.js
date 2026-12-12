@@ -29,7 +29,7 @@ async function request(controller, query = {}, id) {
 
 const cases = [
   { name: "lessons", model: Lesson, list: getLessons, detail: getLessonById, key: "lesson", fields: ["_id", "title", "name", "image", "year"], contentKey: "body" },
-  { name: "games", model: Game, list: getAllGames, detail: getGameById, key: "game", fields: ["_id", "name", "image"], contentKey: "explanation" },
+  { name: "games", model: Game, list: getAllGames, detail: getGameById, key: "game", fields: ["_id", "name", "image", "category"], contentKey: "explanation" },
   { name: "activities", model: Activity, list: getAllActivities, detail: getActivityById, key: "activity", fields: ["_id", "name", "image"], contentKey: "explanation" },
   { name: "chants", model: Chant, list: getAllChants, detail: getChantById, key: "chant", fields: ["_id", "title", "image", "isFavorite"], contentKey: "lyrics" },
 ];
@@ -41,7 +41,7 @@ for (const entry of cases) {
       image: `/uploads/${"a".repeat(64)}.webp`, year: 3, body: content,
       partitions: [{ title: "Introduction", body: content }], explanation: content, materials: content,
       lyrics: { arabic: "", coptic: "", english: content }, video: "https://www.youtube.com/embed/M7lc1UVf-VE", audio: "https://example.com/audio.mp3",
-      category: "Kids", favorites: index % 2 ? [] : [new mongoose.Types.ObjectId(userId)],
+      category: entry.model === Game ? "Mini-game" : "Kids", favorites: index % 2 ? [] : [new mongoose.Types.ObjectId(userId)],
       createdBy: creatorId, createdAt: new Date(), updatedAt: new Date(), futureContent: content,
     }));
     let populationReads = 0;

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { GAME_CATEGORIES } from "../../shared/gameCategories.mjs";
 import { isValidVideoUrl, VIDEO_URL_ERROR } from "../../shared/videoUrls.mjs";
 
 const gameSchema = new mongoose.Schema(
@@ -7,6 +8,10 @@ const gameSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+    },
+    category: {
+      type: String,
+      enum: GAME_CATEGORIES,
     },
     materials: {
       type: String,

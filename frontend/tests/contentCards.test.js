@@ -41,11 +41,13 @@ async function compile(path, overrides = {}) {
 }
 
 const imageUrl = await compile("../src/Components/ContentImage.jsx", { "../utils/imageUrls.js": helperUrl });
+const gameCategoryUrl = await compile("../src/Components/GameCategorySelect.jsx");
 const chantUrl = await compile("../src/Components/chantCard.jsx", { "./ContentImage.jsx": imageUrl });
 const campPaymentUrl = await compile("../src/Components/CampPaymentDetails.jsx", { "./ContentImage.jsx": imageUrl, "../utils/imageUrls.js": helperUrl });
 const screenshotUploadUrl = await compile("../src/Components/PaymentScreenshotUpload.jsx");
 const overrides = {
   "../Components/ContentImage.jsx": imageUrl,
+  "../Components/GameCategorySelect.jsx": gameCategoryUrl,
   "../Components/CampPaymentDetails.jsx": campPaymentUrl,
   "../Components/PaymentScreenshotUpload.jsx": screenshotUploadUrl,
   "../Components/Pagination.jsx": emptyComponentUrl,
@@ -78,6 +80,12 @@ for (const page of ["Lessons", "Games", "Activities", "Chants", "Camps"]) {
     assert.doesNotMatch(html, /No preview available|No description available|No explanation available|No lyrics available/);
     assert.match(html, /(?:View|Open)<\/button>/);
     assert.match(html, /Delete<\/button>/);
+    if (page === "Games") {
+      assert.match(html, /<option value="" selected="">All categories<\/option>/);
+      assert.match(html, /<option value="Game">Game<\/option>/);
+      assert.match(html, /<option value="Mini-game">Mini-game<\/option>/);
+      assert.match(html, />Game<\/p>/);
+    }
     if (page === "Chants") assert.match(html, /★ Favorite/);
     if (page === "Camps") assert.match(html, /Withdraw/);
     else assert.match(html, /Edit<\/button>/);

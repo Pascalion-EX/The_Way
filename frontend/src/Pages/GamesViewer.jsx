@@ -1,5 +1,6 @@
 import ContentImage from "../Components/ContentImage.jsx";
 import ContentVideo from "../Components/ContentVideo.jsx";
+import { DEFAULT_GAME_CATEGORY } from "../../../shared/gameCategories.mjs";
 import React, { useContext, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { AppContent } from "../Context/AppContent.js";
@@ -17,6 +18,7 @@ const GameViewer = () => {
   const [game, setGame] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const category = game?.category ?? DEFAULT_GAME_CATEGORY;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -102,7 +104,7 @@ const GameViewer = () => {
 
       pdf.setFont("helvetica", "bold");
       pdf.setFontSize(12);
-      pdf.text("Game", margin, y);
+      pdf.text(category, margin, y);
 
       y += 12;
 
@@ -224,13 +226,10 @@ const GameViewer = () => {
             )}
 
             <div className="px-4 py-6 sm:px-8 sm:py-8">
-              <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-gray-500">
-                Game
-              </p>
-
-              <h1 className="mt-4 break-words text-3xl font-semibold leading-tight text-gray-900 sm:text-4xl lg:text-5xl">
+              <h1 className="break-words text-3xl font-semibold leading-tight text-gray-900 sm:text-4xl lg:text-5xl">
                 {game.name}
               </h1>
+              <p className="mt-2 text-sm font-medium text-gray-600">{category}</p>
 
               <div className="mt-6 h-px w-full bg-gray-300 sm:mt-8" />
 

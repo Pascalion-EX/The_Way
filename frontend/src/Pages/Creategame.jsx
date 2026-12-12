@@ -1,5 +1,7 @@
 import ContentImage from "../Components/ContentImage.jsx";
+import GameCategorySelect from "../Components/GameCategorySelect.jsx";
 import ImageUpload from "../Components/ImageUpload.jsx";
+import { DEFAULT_GAME_CATEGORY } from "../../../shared/gameCategories.mjs";
 import { normalizeVideoUrl, VIDEO_URL_ERROR } from "../../../shared/videoUrls.mjs";
 import React, { useContext, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -40,6 +42,7 @@ const CreateGame = () => {
 
   const [imageUploading, setImageUploading] = useState(false);
   const [name, setName] = useState("");
+  const [category, setCategory] = useState(DEFAULT_GAME_CATEGORY);
   const [materials, setMaterials] = useState("");
   const [explanation, setExplanation] = useState("");
   const [image, setImage] = useState("");
@@ -62,6 +65,7 @@ const CreateGame = () => {
 
   const resetForm = () => {
     setName("");
+    setCategory(DEFAULT_GAME_CATEGORY);
     setMaterials("");
     setExplanation("");
     setImage("");
@@ -109,6 +113,7 @@ const CreateGame = () => {
 
       const payload = {
         name: trimmedName,
+        category,
         materials: trimmedMaterials,
         explanation: trimmedExplanation,
         image: trimmedImage,
@@ -223,6 +228,12 @@ const CreateGame = () => {
                     required
                   />
                 </div>
+
+                <GameCategorySelect
+                  value={category}
+                  onChange={setCategory}
+                  disabled={isSubmitting || imageUploading}
+                />
 
                 <div>
                   <ImageUpload

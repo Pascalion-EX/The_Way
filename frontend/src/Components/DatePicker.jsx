@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Popover } from "radix-ui";
 import {
   MONTH_NAMES, calendarDate, calendarDays, clampPickerValue, dateKey,
@@ -9,7 +9,7 @@ import {
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const inputClass = "w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50";
 const buttonClass = "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-30";
-const selectClass = "h-9 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-8 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+const selectClass = "h-9 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
 export default function DatePicker({
   value = "", onChange, type = "date", name, id, min, max,
@@ -60,6 +60,20 @@ export default function DatePicker({
       keyboardFocus.current = false;
     }
   }, [focusedDate, open]);
+
+  useEffect(() => {
+    if (!open || !CSS.supports("selector(select:open)")) return;
+
+    const handleSelectEscape = (event) => {
+      if (event.key === "Escape" && calendarRef.current?.querySelector("select:open")) {
+        // Let the browser close the select before the popover handles Escape.
+        event.stopPropagation();
+      }
+    };
+
+    window.addEventListener("keydown", handleSelectEscape, true);
+    return () => window.removeEventListener("keydown", handleSelectEscape, true);
+  }, [open]);
 
   const emitChange = (nextValue) => {
     onChange?.({ target: { name, value: nextValue, type, id: inputId }, currentTarget: { name, value: nextValue, type, id: inputId } });
@@ -196,21 +210,15 @@ export default function DatePicker({
             if (restoreFocusOnClose.current) inputRef.current?.focus();
           }}>
           <div className="grid grid-cols-2 gap-2">
-            <div className="relative">
-              <select aria-label="Year" value={year} onChange={(event) => changeView(Number(event.target.value), month)} className={selectClass}>
-                {years.map((option) => <option key={option} value={option}>{option}</option>)}
-              </select>
-              <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-2 top-2.5 text-slate-600" />
-            </div>
-            <div className="relative">
-              <select aria-label="Month" value={month} onChange={(event) => changeView(year, Number(event.target.value))} className={selectClass}>
-                {MONTH_NAMES.map((label, index) => {
-                  const key = `${String(year).padStart(4, "0")}-${String(index + 1).padStart(2, "0")}`;
-                  return <option key={label} value={index + 1} disabled={key < lowerDate.slice(0, 7) || key > upperDate.slice(0, 7)}>{label}</option>;
-                })}
-              </select>
-              <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-2 top-2.5 text-slate-600" />
-            </div>
+            <select aria-label="Year" value={year} onChange={(event) => changeView(Number(event.target.value), month)} className={selectClass}>
+              {years.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+            <select aria-label="Month" value={month} onChange={(event) => changeView(year, Number(event.target.value))} className={selectClass}>
+              {MONTH_NAMES.map((label, index) => {
+                const key = `${String(year).padStart(4, "0")}-${String(index + 1).padStart(2, "0")}`;
+                return <option key={label} value={index + 1} disabled={key < lowerDate.slice(0, 7) || key > upperDate.slice(0, 7)}>{label}</option>;
+              })}
+            </select>
           </div>
 
           <div className="my-2 flex items-center justify-between">

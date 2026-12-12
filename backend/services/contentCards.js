@@ -2,6 +2,7 @@
 // Year is used by the curriculum lesson picker.
 export const lessonCardFields = "_id title name image year";
 export const namedCardFields = "_id name image";
+export const gameCardFields = `${namedCardFields} category`;
 export const chantCardFields = "_id title image isFavorite";
 
 export function toContentCard(record, fields) {

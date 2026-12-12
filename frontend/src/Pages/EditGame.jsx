@@ -1,5 +1,7 @@
 import ContentImage from "../Components/ContentImage.jsx";
+import GameCategorySelect from "../Components/GameCategorySelect.jsx";
 import ImageUpload from "../Components/ImageUpload.jsx";
+import { DEFAULT_GAME_CATEGORY } from "../../../shared/gameCategories.mjs";
 import { normalizeVideoUrl, VIDEO_URL_ERROR } from "../../../shared/videoUrls.mjs";
 import React, {
   useContext,
@@ -62,6 +64,7 @@ const EditGame = () => {
   const [name, setName] = useState(
     passedGame?.name || ""
   );
+  const [category, setCategory] = useState(passedGame?.category ?? DEFAULT_GAME_CATEGORY);
 
   const [materials, setMaterials] = useState(
     passedGame?.materials || ""
@@ -152,6 +155,7 @@ const EditGame = () => {
           setName(
             foundGame.name || ""
           );
+          setCategory(foundGame.category ?? DEFAULT_GAME_CATEGORY);
 
           setMaterials(
             foundGame.materials || ""
@@ -249,17 +253,20 @@ const EditGame = () => {
     try {
       setIsSubmitting(true);
 
+      const payload = {
+        name: trimmedName,
+        materials: trimmedMaterials,
+        explanation: trimmedExplanation,
+        image: trimmedImage,
+        video: trimmedVideo,
+      };
+      if (category !== (game.category ?? DEFAULT_GAME_CATEGORY)) {
+        payload.category = category;
+      }
+
       const { data } = await axios.put(
         `${backendUrl}/api/games/${id}`,
-        {
-          name: trimmedName,
-          materials:
-            trimmedMaterials,
-          explanation:
-            trimmedExplanation,
-          image: trimmedImage,
-          video: trimmedVideo,
-        },
+        payload,
         {
           withCredentials: true,
         }
@@ -456,6 +463,12 @@ const EditGame = () => {
                     required
                   />
                 </div>
+
+                <GameCategorySelect
+                  value={category}
+                  onChange={setCategory}
+                  disabled={isSubmitting || imageUploading}
+                />
 
                 {/* Image */}
 

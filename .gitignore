@@ -15,6 +15,7 @@ shared/*
 !shared/accountProtection.mjs
 !shared/lessonImport.mjs
 !shared/prayerSlides.mjs
+!shared/gameCategories.mjs
 deployment/secrets/
 deployment/backups/
 frontend/dist/
