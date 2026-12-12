@@ -181,7 +181,7 @@ const CreateChant = () => {
                   name="video"
                   value={formData.video}
                   onChange={handleChange}
-                  placeholder="Optional HTTPS YouTube or direct video URL"
+                  placeholder="Optional HTTPS YouTube, Instagram, or direct video URL"
                   className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-900"
                 />
               </div>

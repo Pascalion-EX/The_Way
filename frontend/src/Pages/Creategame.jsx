@@ -258,7 +258,7 @@ const CreateGame = () => {
                   <input
                     id="game-video"
                     type="url"
-                    placeholder="https://youtube.com/watch?v=..."
+                    placeholder="YouTube, Instagram, or direct video URL"
                     className="h-12 w-full rounded-xl border border-gray-300 px-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500"
                     value={video}
                     onChange={(event) => setVideo(event.target.value)}

@@ -193,7 +193,7 @@ const VideoRequestForm = ({ backendUrl, onRequestCreated }) => {
 
           <p className="mt-1 text-xs text-gray-500">
             You can use Google Drive, OneDrive, Dropbox,
-            YouTube, or another accessible link.
+            YouTube, Instagram, or another accessible link.
           </p>
         </div>
 

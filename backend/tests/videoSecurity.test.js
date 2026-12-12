@@ -19,6 +19,8 @@ const userId = "6ab26b08171afea3091f04b3";
 const recordId = "6ab26af3171afea3091f04af";
 const id = "M7lc1UVf-VE";
 const canonical = `https://www.youtube.com/embed/${id}`;
+const instagramReel = "https://www.instagram.com/reel/CxAbC123_45/";
+const instagramShare = "https://www.instagram.com/share/reel/BAExample1/";
 const routes = [
   { prefix: "/lessons", create: "/", router: lessonRouter, model: Lesson, field: "lesson" },
   { prefix: "/activities", create: "/", router: activityRouter, model: Activity, field: "activity" },
@@ -95,6 +97,8 @@ test("every content create/update route rejects unsafe URLs before reading or mo
         "data:text/html,<h1>Untrusted frame</h1>#youtube.com/embed",
         `https://youtube.com.attacker.example/embed/${id}`,
         `http://youtube.com/embed/${id}`, `https://youtube.com/embed/invalid`,
+        "https://instagram.com.example.test/reel/CxAbC123_45/",
+        "https://www.instagram.com/accounts/login/",
         "javascript:alert(1)", null, 5, [], { $ne: null },
       ]) {
         const result = await state.request(route, method, { ...validBody, video });
@@ -108,13 +112,15 @@ test("every content create/update route rejects unsafe URLs before reading or mo
   assert.deepEqual(state.writes, []);
 });
 
-test("every content route stores canonical YouTube URLs, accepts native video files, and can clear videos", async (t) => {
+test("every content route stores YouTube, Instagram, and native video links and can clear videos", async (t) => {
   const state = setup(t);
   for (const route of routes) {
     for (const method of ["POST", "PUT"]) {
       for (const [video, expected] of [
         [` https://youtu.be/${id}?si=tracking `, canonical],
         [`${canonical}?start=30&origin=https://attacker.example&enablejsapi=1`, `${canonical}?start=30`],
+        [` https://instagram.com/reel/CxAbC123_45/?igsh=tracking `, instagramReel],
+        [`${instagramShare}?igsh=tracking`, instagramShare],
         ["https://cdn.example.com/recording.mp4?signature=123", "https://cdn.example.com/recording.mp4?signature=123"],
         ["", ""], ["   ", ""],
       ]) {
@@ -133,7 +139,7 @@ test("every content route stores canonical YouTube URLs, accepts native video fi
 test("all video models enforce the URL policy even when route validation is bypassed", async () => {
   for (const { model } of routes) {
     const document = new model({ ...validBody, createdBy: new mongoose.Types.ObjectId(userId) });
-    for (const video of [canonical, "https://cdn.example.com/recording.webm", ""]) {
+    for (const video of [canonical, instagramReel, instagramShare, "https://cdn.example.com/recording.webm", ""]) {
       document.video = video;
       await document.validate();
     }

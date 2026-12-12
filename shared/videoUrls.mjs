@@ -1,10 +1,11 @@
 const youtubeHosts = new Set(["youtube.com", "www.youtube.com", "m.youtube.com"]);
 const privacyHosts = new Set(["youtube-nocookie.com", "www.youtube-nocookie.com"]);
 const shareHosts = new Set(["youtu.be", "www.youtu.be"]);
+const instagramHosts = new Set(["instagram.com", "www.instagram.com", "m.instagram.com"]);
 const videoIdPattern = /^[A-Za-z0-9_-]{11}$/;
 
-export const VIDEO_URL_ERROR = "Use an HTTPS YouTube video link or a direct .mp4, .webm, .ogv, or .m4v video URL.";
-export const ACTIVITY_VIDEO_URL_ERROR = "Use an HTTPS YouTube or Pinterest Pin link, a pin.it share link, or a direct .mp4, .webm, .ogv, or .m4v video URL.";
+export const VIDEO_URL_ERROR = "Use an HTTPS YouTube video link, an Instagram Reel or post link, or a direct .mp4, .webm, .ogv, or .m4v video URL.";
+export const ACTIVITY_VIDEO_URL_ERROR = "Use an HTTPS YouTube video link, an Instagram Reel or post link, a Pinterest Pin or pin.it share link, or a direct .mp4, .webm, .ogv, or .m4v video URL.";
 export const VIDEO_IFRAME_ALLOW = "autoplay; encrypted-media; picture-in-picture; fullscreen";
 // YouTube needs scripts and its own origin for playback/API access. Forms,
 // popups, downloads, and navigation of the parent page remain blocked.
@@ -47,6 +48,25 @@ export const getYouTubeEmbedUrl = (value) => {
   return embed.toString();
 };
 
+export const getInstagramVideoUrl = (value) => {
+  const url = parseVideoUrl(value);
+  if (!url || !instagramHosts.has(url.hostname)) return "";
+
+  // Keep share tokens in their original paths so Instagram can resolve them.
+  const share = /^\/(share(?:\/(?:p|reel))?\/[A-Za-z0-9_-]{1,64})\/?$/.exec(url.pathname);
+  if (share) return `https://www.instagram.com/${share[1]}/`;
+
+  const media = /^\/(?:[A-Za-z0-9._]{1,30}\/)?(p|reels?|tv)\/([A-Za-z0-9_-]{1,64})\/?$/.exec(url.pathname);
+  if (!media) return "";
+
+  const [, type, shortcode] = media;
+  const path = type === "reels" ? "reel" : type;
+  const link = new URL(`https://www.instagram.com/${path}/${shortcode}/`);
+  const slide = url.searchParams.get("img_index");
+  if (type === "p" && /^[1-9]\d{0,2}$/.test(slide || "")) link.searchParams.set("img_index", slide);
+  return link.toString();
+};
+
 export const getDirectVideoUrl = (value) => {
   const url = parseVideoUrl(value);
   if (!url || youtubeHosts.has(url.hostname) || privacyHosts.has(url.hostname) || shareHosts.has(url.hostname)) return "";
@@ -57,7 +77,7 @@ export const getDirectVideoUrl = (value) => {
 // Empty is optional; null signals invalid input, including non-string values.
 export const normalizeVideoUrl = (value) => {
   if (value === undefined || (typeof value === "string" && !value.trim())) return "";
-  return getYouTubeEmbedUrl(value) || getDirectVideoUrl(value) || null;
+  return getYouTubeEmbedUrl(value) || getInstagramVideoUrl(value) || getDirectVideoUrl(value) || null;
 };
 
 export const isValidVideoUrl = (value) => normalizeVideoUrl(value) !== null;

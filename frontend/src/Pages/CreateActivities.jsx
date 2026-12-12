@@ -264,7 +264,7 @@ const CreateActivities = () => {
                       onChange={(e) =>
                         setVideo(e.target.value)
                       }
-                      placeholder="Optional HTTPS YouTube, Pinterest, or direct video URL"
+                      placeholder="Optional HTTPS YouTube, Instagram, Pinterest, or direct video URL"
                       className="h-12 w-full rounded-xl border border-gray-300 px-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>

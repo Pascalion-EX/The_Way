@@ -1,5 +1,6 @@
 import {
   getDirectVideoUrl,
+  getInstagramVideoUrl,
   getYouTubeEmbedUrl,
   getPinterestPinUrl,
   getPinterestEmbedUrl,
@@ -8,20 +9,22 @@ import {
 } from "../../../shared/videoUrls.mjs";
 
 export default function ContentVideo({ video, title, allowPinterest = false }) {
+  const instagramUrl = getInstagramVideoUrl(video);
   const pinterestUrl = allowPinterest ? getPinterestPinUrl(video) : "";
   const pinterestEmbedUrl = pinterestUrl ? getPinterestEmbedUrl(pinterestUrl) : "";
-  const embedUrl = getYouTubeEmbedUrl(video) || pinterestEmbedUrl;
-  const directUrl = getDirectVideoUrl(video);
-  if (pinterestUrl && !pinterestEmbedUrl) {
+  const externalUrl = instagramUrl || (!pinterestEmbedUrl && pinterestUrl);
+  if (externalUrl) {
     return (
       <div className="mt-4 rounded-2xl border border-gray-200 bg-gray-50 p-5">
-        <a href={pinterestUrl} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500">
-          Open video on Pinterest
+        <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500">
+          Open video on {instagramUrl ? "Instagram" : "Pinterest"}
         </a>
       </div>
     );
   }
   // Revalidate saved content too: old records and route state are untrusted.
+  const embedUrl = getYouTubeEmbedUrl(video) || pinterestEmbedUrl;
+  const directUrl = getDirectVideoUrl(video);
   if (!embedUrl && !directUrl) {
     return <p className="mt-4 text-sm text-gray-500">This video link is unsupported. Please ask an editor to update it.</p>;
   }
