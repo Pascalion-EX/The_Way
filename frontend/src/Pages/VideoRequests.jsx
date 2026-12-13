@@ -744,6 +744,7 @@ const VideoRequests = () => {
                           }
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-button-pulse=""
                           className="
                             rounded-lg
                             bg-gray-900
@@ -765,6 +766,7 @@ const VideoRequests = () => {
                             }
                             target="_blank"
                             rel="noopener noreferrer"
+                            data-button-pulse=""
                             className="
                               rounded-lg
                               border border-gray-300

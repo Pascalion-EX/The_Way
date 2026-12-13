@@ -40,7 +40,7 @@ export default function Prayer() {
               <h1 className="text-3xl font-bold sm:text-4xl">Prayer</h1>
               <p className="mt-2 text-gray-600">Read and present prayers together, one slide at a time.</p>
             </div>
-            {canManage && <Link to="/prayer/new" className="rounded-xl bg-gray-900 px-5 py-3 font-semibold text-white hover:bg-gray-800">Add prayer</Link>}
+            {canManage && <Link to="/prayer/new" data-button-pulse="" className="rounded-xl bg-gray-900 px-5 py-3 font-semibold text-white hover:bg-gray-800">Add prayer</Link>}
           </div>
           <label htmlFor="prayer-search" className="mb-2 block text-sm font-medium text-gray-700">Search prayers</label>
           <input id="prayer-search" type="search" value={search} onChange={(event) => setFilters({ search: event.target.value })}
@@ -57,8 +57,8 @@ export default function Prayer() {
                 <BookOpen aria-hidden="true" className="mb-4 h-7 w-7 text-amber-600" />
                 <h2 className="mb-6 break-words text-xl font-semibold">{prayer.title}</h2>
                 <div className="mt-auto flex flex-wrap gap-3">
-                  <Link to={`/prayer/${prayer._id}`} className="rounded-xl bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">View prayer</Link>
-                  {canManage && <Link to={`/prayer/${prayer._id}/edit`} className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Edit</Link>}
+                  <Link to={`/prayer/${prayer._id}`} data-button-pulse="" className="rounded-xl bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">View prayer</Link>
+                  {canManage && <Link to={`/prayer/${prayer._id}/edit`} data-button-pulse="" className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Edit</Link>}
                   {canManage && <button type="button" onClick={() => deletePrayer(prayer)} disabled={deletingId !== null}
                     className="rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50">
                     {deletingId === prayer._id ? "Deleting..." : "Delete prayer"}

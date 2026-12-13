@@ -73,6 +73,7 @@ const Info = () => {
             <div className="mt-10 flex flex-col gap-4 sm:flex-row">
               <a
                 href="#about"
+                data-button-pulse=""
                 className="rounded-xl bg-gray-950 px-7 py-3.5 text-sm font-bold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-gray-800"
               >
                 Learn more
@@ -80,6 +81,7 @@ const Info = () => {
 
               <a
                 href="#features"
+                data-button-pulse=""
                 className="rounded-xl border border-gray-300 bg-white px-7 py-3.5 text-sm font-bold text-gray-800 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-amber-400"
               >
                 Explore features

@@ -16,7 +16,7 @@ export default function ContentVideo({ video, title, allowPinterest = false }) {
   if (externalUrl) {
     return (
       <div className="mt-4 rounded-2xl border border-gray-200 bg-gray-50 p-5">
-        <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500">
+        <a href={externalUrl} target="_blank" rel="noopener noreferrer" data-button-pulse="" className="inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500">
           Open video on {instagramUrl ? "Instagram" : "Pinterest"}
         </a>
       </div>

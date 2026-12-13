@@ -50,6 +50,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Footer from "./Components/footer";
 import Waves from "./Components/Waves.jsx";
+import { pulseButton } from "./utils/buttonPulse.js";
 
 /*
   Layout used after authentication.
@@ -70,7 +71,10 @@ const ProtectedLayout = () => {
 
 const App = () => {
   return (
-    <div className="app-shell relative isolate flex flex-col bg-gradient-to-br from-indigo-50 via-white to-purple-50 text-gray-900 [&:has([data-projector-mode])>footer]:hidden">
+    <div
+      className="app-shell relative isolate flex flex-col bg-gradient-to-br from-indigo-50 via-white to-purple-50 text-gray-900 [&:has([data-projector-mode])>footer]:hidden"
+      onClickCapture={pulseButton}
+    >
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
         <Waves
           lineColor="#e4b54f7e"
