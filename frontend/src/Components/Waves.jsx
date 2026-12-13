@@ -79,7 +79,7 @@ class Noise {
 const REFERENCE_FRAME_MS = 1000 / 60;
 const POINTER_RADIUS = 125;
 const MAX_CANVAS_PIXELS = 1920 * 1080;
-const MAX_COLUMNS = 84;
+const MAX_COLUMNS = 100;
 const MAX_ROWS = 28;
 
 const Waves = ({
@@ -89,7 +89,7 @@ const Waves = ({
   waveSpeedY = 500,
   waveAmpX = 21,
   waveAmpY = 16,
-  xGap = 5,
+  xGap = 15,
   yGap = 16,
   friction = 0.525,
   tension = 0.5,

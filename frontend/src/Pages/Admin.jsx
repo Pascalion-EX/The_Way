@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { AppContent } from "../Context/AppContent.js";
 import Navbar from "../Components/Navbar";
@@ -16,6 +16,7 @@ const Admin = () => {
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
+  const calendarDialogRef = useRef(null);
   const [generatingCalendar, setGeneratingCalendar] = useState(false);
   const [roleFilter, setRoleFilter] = useState("");
   const [classFilter, setClassFilter] = useState("");
@@ -53,47 +54,35 @@ const Admin = () => {
         return "bg-gray-100 text-gray-700 border-gray-200";
     }
   };
+
   const handleGenerateCopticCalendar = async () => {
-  const confirmed = window.confirm(
-    "Populate the calendar with Coptic fasts and feasts for the next 3 years starting from today?"
-  );
-
-  if (!confirmed) return;
-
-  try {
+    if (generatingCalendar || !calendarDialogRef.current.open) return;
+    calendarDialogRef.current.close();
     setGeneratingCalendar(true);
 
-    const { data } = await axios.post(
-      `${backendUrl}/api/events/seed-coptic-calendar`,
-      {},
-      {
-        withCredentials: true,
+    try {
+      const { data } = await axios.post(
+        `${backendUrl}/api/events/seed-coptic-calendar`,
+        {},
+        { withCredentials: true }
+      );
+
+      if (data.success) {
+        toast.success(
+          `${data.created} events added. ${data.skipped} existing events skipped.`
+        );
+      } else {
+        toast.error(data.message || "Failed to generate Coptic calendar.");
       }
-    );
-
-    if (data.success) {
-      toast.success(
-        `${data.created} events added. ${data.skipped} existing events skipped.`
-      );
-    } else {
+    } catch (error) {
+      console.error("Generate Coptic calendar error:", error);
       toast.error(
-        data.message || "Failed to generate Coptic calendar."
+        error.response?.data?.message || "Failed to generate Coptic calendar."
       );
+    } finally {
+      setGeneratingCalendar(false);
     }
-  } catch (error) {
-    console.error(
-      "Generate Coptic calendar error:",
-      error
-    );
-
-    toast.error(
-      error.response?.data?.message ||
-        "Failed to generate Coptic calendar."
-    );
-  } finally {
-    setGeneratingCalendar(false);
-  }
-};
+  };
 
   const formatRole = (role) => {
     if (!role) return "No Role";
@@ -256,7 +245,9 @@ const Admin = () => {
 
       <div className="flex shrink-0">
         <button
-          onClick={handleGenerateCopticCalendar}
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => calendarDialogRef.current.showModal()}
           disabled={generatingCalendar}
           className="
             flex
@@ -307,6 +298,37 @@ const Admin = () => {
     </div>
   </div>
 </section>
+
+        <dialog
+          ref={calendarDialogRef}
+          aria-labelledby="fill-coptic-calendar-title"
+          aria-describedby="fill-coptic-calendar-description"
+          className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/40"
+        >
+          <div className="mb-4 grid size-11 place-items-center rounded-xl bg-amber-50 text-amber-800">
+            <CalendarPlus size={21} aria-hidden="true" />
+          </div>
+          <h2 id="fill-coptic-calendar-title" className="text-xl font-semibold">Fill Coptic calendar?</h2>
+          <p id="fill-coptic-calendar-description" className="mt-2 text-sm leading-6 text-gray-600">
+            Add Coptic fasts and feasts for the next three years, starting today.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => calendarDialogRef.current.close()}
+              className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleGenerateCopticCalendar}
+              className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              Fill calendar
+            </button>
+          </div>
+        </dialog>
 
         {loading ? (
           <div className="rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-xl">
