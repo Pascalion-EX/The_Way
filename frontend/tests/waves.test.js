@@ -9,7 +9,7 @@ const { code } = await transformWithEsbuild(source, "Waves.jsx", {
   loader: "jsx", format: "cjs", jsx: "automatic",
 });
 
-function mountWaves({ hidden = false, reducedMotion = false } = {}) {
+function mountWaves({ hidden = false, reducedMotion = false, width = 320, height = 240, props = {} } = {}) {
   const effects = [];
   const frames = new Map();
   const listeners = new Map();
@@ -18,16 +18,21 @@ function mountWaves({ hidden = false, reducedMotion = false } = {}) {
   let coordinates = [];
   let resize;
   let disconnected = false;
+  let boundsReads = 0;
   const ctx = {
     clearRect() { coordinates = []; },
+    setTransform() {},
     beginPath() {},
     moveTo(x, y) { coordinates.push([x, y]); },
     lineTo(x, y) { coordinates.push([x, y]); },
     stroke() { paths.push(coordinates); },
   };
+  const canvas = { getContext: () => ctx, style: {} };
   const container = {
-    getBoundingClientRect: () => ({ width: 320, height: 240, left: 0, top: 0 }),
-    style: { setProperty() {} },
+    getBoundingClientRect() {
+      boundsReads++;
+      return { width, height, left: 0, top: 0 };
+    },
   };
   const browserEvents = {
     addEventListener(name, callback) { listeners.set(name, callback); },
@@ -37,7 +42,7 @@ function mountWaves({ hidden = false, reducedMotion = false } = {}) {
   };
   const document = { hidden, ...browserEvents };
   const jsx = (type, props) => {
-    if (props.ref) props.ref.current = type === "canvas" ? { getContext: () => ctx } : container;
+    if (props.ref) props.ref.current = type === "canvas" ? canvas : container;
     return { type, props };
   };
   const module = { exports: {} };
@@ -64,12 +69,13 @@ function mountWaves({ hidden = false, reducedMotion = false } = {}) {
     requestAnimationFrame(callback) { frames.set(++nextFrame, callback); return nextFrame; },
     cancelAnimationFrame(id) { frames.delete(id); },
   });
-  module.exports.default({});
+  module.exports.default(props);
   const cleanups = effects.map((effect) => effect());
   return {
-    paths, frames, listeners, document,
+    paths, frames, listeners, document, canvas,
     resize: () => resize(),
     get disconnected() { return disconnected; },
+    get boundsReads() { return boundsReads; },
     frame(time) {
       assert.equal(frames.size, 1, "exactly one animation frame should be pending");
       const [id, callback] = frames.entries().next().value;
@@ -109,4 +115,41 @@ test("waves pause in hidden tabs and resume after visibility and resize changes"
   assert.notDeepEqual(waves.paths[0], waves.paths[1]);
   waves.cleanup();
   assert.equal(waves.frames.size, 0);
+});
+
+test("large canvases have a bounded backing buffer and pointer events share a bounds read", () => {
+  const waves = mountWaves({ width: 3200, height: 1800 });
+  assert.ok(waves.canvas.width * waves.canvas.height <= 480_000);
+  const move = waves.listeners.get("mousemove");
+  const initialReads = waves.boundsReads;
+  move({ clientX: 100, clientY: 100 });
+  move({ clientX: 110, clientY: 110 });
+  move({ clientX: 120, clientY: 120 });
+  assert.equal(waves.boundsReads, initialReads);
+  waves.frame(100);
+  assert.equal(waves.boundsReads, initialReads + 1);
+  waves.cleanup();
+});
+
+test("a 1080p viewport renders the waves into a smaller backing buffer", () => {
+  const waves = mountWaves({ width: 1920, height: 1080 });
+  assert.equal(waves.canvas.width, 640);
+  assert.equal(waves.canvas.height, 360);
+  assert.equal(waves.canvas.style.imageRendering, "pixelated");
+  waves.cleanup();
+});
+
+test("a vertical pointer movement settles without adding horizontal motion", () => {
+  const waves = mountWaves({ props: { waveAmpX: 0, waveAmpY: 0 } });
+  const move = waves.listeners.get("mousemove");
+  move({ clientX: 160, clientY: 60 });
+  waves.frame(100);
+  move({ clientX: 160, clientY: 160 });
+  waves.frame(117);
+  waves.frame(134);
+  const initial = waves.paths[0];
+  const settling = waves.paths[2];
+  assert.notDeepEqual(settling, initial);
+  assert.deepEqual(settling.map(([x]) => x), initial.map(([x]) => x));
+  waves.cleanup();
 });

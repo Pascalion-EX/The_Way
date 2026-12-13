@@ -76,53 +76,30 @@ class Noise {
   }
 }
 
+const REFERENCE_FRAME_MS = 1000 / 60;
+const POINTER_RADIUS = 125;
+const MAX_CANVAS_PIXELS = 1280 * 1000;
+const MAX_COLUMNS = 182;
+const MAX_ROWS = 84;
+
 const Waves = ({
   lineColor = 'black',
   backgroundColor = 'transparent',
-  waveSpeedX = 5,
-  waveSpeedY = 5,
-  waveAmpX = 32,
+  waveSpeedX = 500,
+  waveSpeedY = 500,
+  waveAmpX = 21,
   waveAmpY = 16,
-  xGap = 10,
-  yGap = 32,
-  friction = 0.925,
-  tension = 0.005,
-  maxCursorMove = 100,
+  xGap = 5,
+  yGap = 16,
+  friction = 0.525,
+  tension = 0.5,
+  maxCursorMove = 250,
   style = {},
   className = ''
 }) => {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
-  const ctxRef = useRef(null);
-  const boundingRef = useRef({ width: 0, height: 0, left: 0, top: 0 });
-  const noiseRef = useRef(null);
-  const linesRef = useRef([]);
-  const mouseRef = useRef({
-    x: -10,
-    y: 0,
-    lx: 0,
-    ly: 0,
-    sx: 0,
-    sy: 0,
-    v: 0,
-    vs: 0,
-    a: 0,
-    set: false
-  });
-
-  const configRef = useRef({
-    lineColor,
-    waveSpeedX,
-    waveSpeedY,
-    waveAmpX,
-    waveAmpY,
-    friction,
-    tension,
-    maxCursorMove,
-    xGap,
-    yGap
-  });
-  const frameIdRef = useRef(null);
+  const configRef = useRef(null);
 
   useEffect(() => {
     configRef.current = {
@@ -135,181 +112,236 @@ const Waves = ({
       tension,
       maxCursorMove,
       xGap,
-      yGap
+      yGap,
     };
   }, [lineColor, waveSpeedX, waveSpeedY, waveAmpX, waveAmpY, friction, tension, maxCursorMove, xGap, yGap]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
-    ctxRef.current = canvas.getContext('2d');
-    if (!ctxRef.current) return;
-    noiseRef.current = new Noise(Math.random());
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    function setSize() {
-      boundingRef.current = container.getBoundingClientRect();
-      canvas.width = boundingRef.current.width;
-      canvas.height = boundingRef.current.height;
-    }
+    const noise = new Noise(Math.random());
+    const pointer = {
+      clientX: 0, clientY: 0,
+      targetX: 0, targetY: 0,
+      x: 0, y: 0,
+      directionX: 0, directionY: 0,
+      speed: 0, pending: false, initialized: false,
+    };
+    let width = 0;
+    let height = 0;
+    let lines = [];
+    let frameId = null;
+    let lastFrameTime = null;
+    let waveTime = 0;
 
-    function setLines() {
-      const { width, height } = boundingRef.current;
-      linesRef.current = [];
-      const oWidth = width + 200,
-        oHeight = height + 30;
-      const xGap = Math.max(configRef.current.xGap, width < 768 ? 24 : 16);
-      const yGap = Math.max(configRef.current.yGap, 28);
-      const totalLines = Math.ceil(oWidth / xGap);
-      const totalPoints = Math.ceil(oHeight / yGap);
-      const xStart = (width - xGap * totalLines) / 2;
-      const yStart = (height - yGap * totalPoints) / 2;
-      for (let i = 0; i <= totalLines; i++) {
-        const pts = [];
-        for (let j = 0; j <= totalPoints; j++) {
-          pts.push({
-            x: xStart + xGap * i,
-            y: yStart + yGap * j,
-            wave: { x: 0, y: 0 },
-            cursor: { x: 0, y: 0, vx: 0, vy: 0 }
+    function resize() {
+      const bounds = container.getBoundingClientRect();
+      if (bounds.width === width && bounds.height === height) return;
+
+      width = bounds.width;
+      height = bounds.height;
+      lines = [];
+      if (!width || !height) {
+        syncAnimation();
+        return;
+      }
+
+      // Keep the backing buffer and vertex count bounded as the viewport grows.
+      const rasterScale = Math.min(1, Math.sqrt(MAX_CANVAS_PIXELS / (width * height)));
+      canvas.width = Math.max(1, Math.floor(width * rasterScale));
+      canvas.height = Math.max(1, Math.floor(height * rasterScale));
+      // Fast sampling helps when software rendering has to enlarge the image substantially.
+      canvas.style.imageRendering = rasterScale < 0.5 ? 'pixelated' : '';
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+
+      const { xGap, yGap } = configRef.current;
+      const paddedWidth = width + 200;
+      const paddedHeight = height + 30;
+      const columnGap = Math.max(xGap, width < 768 ? 24 : 16);
+      const rowGap = Math.max(yGap, 28);
+      const columns = Math.min(MAX_COLUMNS, Math.ceil(paddedWidth / columnGap));
+      const rows = Math.min(MAX_ROWS, Math.ceil(paddedHeight / rowGap));
+      const stepX = Math.max(columnGap, paddedWidth / columns);
+      const stepY = Math.max(rowGap, paddedHeight / rows);
+      const xStart = (width - stepX * columns) / 2;
+      const yStart = (height - stepY * rows) / 2;
+
+      for (let column = 0; column <= columns; column++) {
+        const points = [];
+        const x = xStart + column * stepX;
+        for (let row = 0; row <= rows; row++) {
+          points.push({
+            x, y: yStart + row * stepY,
+            cursorX: 0, cursorY: 0,
+            velocityX: 0, velocityY: 0,
+            displaced: false,
           });
         }
-        linesRef.current.push(pts);
+        lines.push(points);
       }
+      syncAnimation();
     }
 
-    function movePoints(time) {
-      const lines = linesRef.current,
-        mouse = mouseRef.current,
-        noise = noiseRef.current;
-      const { waveSpeedX, waveSpeedY, waveAmpX, waveAmpY, friction, tension, maxCursorMove } = configRef.current;
-      lines.forEach(pts => {
-        pts.forEach(p => {
-          const move = noise.perlin2((p.x + time * waveSpeedX) * 0.002, (p.y + time * waveSpeedY) * 0.0015) * 12;
-          p.wave.x = Math.cos(move) * waveAmpX;
-          p.wave.y = Math.sin(move) * waveAmpY;
+    function followPointer(elapsed, frameStep) {
+      if (!pointer.pending && !pointer.initialized) return;
 
-          const dx = p.x - mouse.sx,
-            dy = p.y - mouse.sy;
-          const dist = Math.hypot(dx, dy),
-            l = Math.max(175, mouse.vs);
-          if (dist < l) {
-            const s = 1 - dist / l;
-            const f = Math.cos(dist * 0.001) * s;
-            p.cursor.vx += Math.cos(mouse.a) * f * l * mouse.vs * 0.00065;
-            p.cursor.vy += Math.sin(mouse.a) * f * l * mouse.vs * 0.00065;
-          }
+      let speed = 0;
+      if (pointer.pending) {
+        const { left, top } = container.getBoundingClientRect();
+        const x = pointer.clientX - left;
+        const y = pointer.clientY - top;
+        const dx = x - pointer.targetX;
+        const dy = y - pointer.targetY;
+        const distance = Math.hypot(dx, dy);
 
-          p.cursor.vx += (0 - p.cursor.x) * tension;
-          p.cursor.vy += (0 - p.cursor.y) * tension;
-          p.cursor.vx *= friction;
-          p.cursor.vy *= friction;
-          p.cursor.x += p.cursor.vx * 2;
-          p.cursor.y += p.cursor.vy * 2;
-          p.cursor.x = Math.min(maxCursorMove, Math.max(-maxCursorMove, p.cursor.x));
-          p.cursor.y = Math.min(maxCursorMove, Math.max(-maxCursorMove, p.cursor.y));
-        });
-      });
+        if (!pointer.initialized) {
+          pointer.x = x;
+          pointer.y = y;
+          pointer.initialized = true;
+        } else if (distance) {
+          pointer.directionX = dx / distance;
+          pointer.directionY = dy / distance;
+          speed = distance * REFERENCE_FRAME_MS / Math.max(elapsed, 1);
+        }
+
+        pointer.targetX = x;
+        pointer.targetY = y;
+        pointer.pending = false;
+      }
+
+      const blend = 1 - Math.pow(0.9, frameStep);
+      pointer.x += (pointer.targetX - pointer.x) * blend;
+      pointer.y += (pointer.targetY - pointer.y) * blend;
+      pointer.speed = Math.min(100, pointer.speed + (speed - pointer.speed) * blend);
+      if (pointer.speed < 0.05) pointer.speed = 0;
     }
 
-    function moved(point, withCursor = true) {
-      const x = point.x + point.wave.x + (withCursor ? point.cursor.x : 0);
-      const y = point.y + point.wave.y + (withCursor ? point.cursor.y : 0);
-      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
-    }
+    function drawLines(frameStep) {
+      const { lineColor, waveSpeedX, waveSpeedY, waveAmpX, waveAmpY, friction, tension, maxCursorMove } = configRef.current;
+      const timeX = waveTime * waveSpeedX;
+      const timeY = waveTime * waveSpeedY;
+      const damping = Math.pow(friction, frameStep);
+      const spring = tension * frameStep;
+      const travel = 2 * frameStep;
+      const strength = POINTER_RADIUS * pointer.speed * 0.00065 * frameStep;
+      const radiusSquared = POINTER_RADIUS * POINTER_RADIUS;
 
-    function drawLines() {
-      const { width, height } = boundingRef.current;
-      const ctx = ctxRef.current;
       ctx.clearRect(0, 0, width, height);
       ctx.beginPath();
-      ctx.strokeStyle = configRef.current.lineColor;
-      linesRef.current.forEach(points => {
-        let p1 = moved(points[0], false);
-        ctx.moveTo(p1.x, p1.y);
-        points.forEach((p, idx) => {
-          const isLast = idx === points.length - 1;
-          p1 = moved(p, !isLast);
-          const p2 = moved(points[idx + 1] || points[points.length - 1], !isLast);
-          ctx.lineTo(p1.x, p1.y);
-          if (isLast) ctx.moveTo(p2.x, p2.y);
-        });
-      });
+      ctx.strokeStyle = lineColor;
+
+      for (const points of lines) {
+        const dx = points[0].x - pointer.x;
+        const dxSquared = dx * dx;
+        const nearPointer = strength > 0 && dxSquared < radiusSquared;
+        const last = points.length - 1;
+
+        for (let index = 0; index <= last; index++) {
+          const point = points[index];
+          const move = noise.perlin2((point.x + timeX) * 0.002, (point.y + timeY) * 0.0015) * 12;
+          const x = point.x + Math.cos(move) * waveAmpX;
+          const y = point.y + Math.sin(move) * waveAmpY;
+
+          if (index === 0) {
+            ctx.moveTo(x, y);
+            continue;
+          }
+          if (index === last) {
+            ctx.lineTo(x, y);
+            continue;
+          }
+
+          if (nearPointer) {
+            const dy = point.y - pointer.y;
+            const distanceSquared = dxSquared + dy * dy;
+            if (distanceSquared < radiusSquared) {
+              const distance = Math.sqrt(distanceSquared);
+              const force = Math.cos(distance * 0.001) * (1 - distance / POINTER_RADIUS) * strength;
+              point.velocityX += pointer.directionX * force;
+              point.velocityY += pointer.directionY * force;
+              point.displaced = true;
+            }
+          }
+
+          if (point.displaced) {
+            point.velocityX = (point.velocityX - point.cursorX * spring) * damping;
+            point.velocityY = (point.velocityY - point.cursorY * spring) * damping;
+            point.cursorX = Math.max(-maxCursorMove, Math.min(maxCursorMove, point.cursorX + point.velocityX * travel));
+            point.cursorY = Math.max(-maxCursorMove, Math.min(maxCursorMove, point.cursorY + point.velocityY * travel));
+            const motion = Math.abs(point.cursorX) + Math.abs(point.cursorY) + Math.abs(point.velocityX) + Math.abs(point.velocityY);
+            if (motion < 0.03) {
+              point.cursorX = point.cursorY = point.velocityX = point.velocityY = 0;
+              point.displaced = false;
+            }
+          }
+
+          ctx.lineTo(x + point.cursorX, y + point.cursorY);
+        }
+      }
+
       ctx.stroke();
     }
 
-    function tick(t) {
-      if (document.hidden) return;
-      frameIdRef.current = requestAnimationFrame(tick);
-      const mouse = mouseRef.current;
-      mouse.sx += (mouse.x - mouse.sx) * 0.1;
-      mouse.sy += (mouse.y - mouse.sy) * 0.1;
-      const dx = mouse.x - mouse.lx,
-        dy = mouse.y - mouse.ly;
-      const d = Math.hypot(dx, dy);
-      mouse.v = d;
-      mouse.vs += (d - mouse.vs) * 0.1;
-      mouse.vs = Math.min(100, mouse.vs);
-      mouse.lx = mouse.x;
-      mouse.ly = mouse.y;
-      mouse.a = Math.atan2(dy, dx);
-      container.style.setProperty('--x', `${mouse.sx}px`);
-      container.style.setProperty('--y', `${mouse.sy}px`);
+    function tick(time) {
+      frameId = null;
+      if (document.hidden || !lines.length) return;
 
-      movePoints(t);
-      drawLines();
+      const elapsed = lastFrameTime === null ? REFERENCE_FRAME_MS : Math.min(time - lastFrameTime, 100);
+      const frameStep = elapsed / REFERENCE_FRAME_MS;
+      lastFrameTime = time;
+      waveTime += elapsed;
+
+      followPointer(elapsed, frameStep);
+      drawLines(Math.min(frameStep, 2));
+      frameId = requestAnimationFrame(tick);
     }
 
     function syncAnimation() {
-      cancelAnimationFrame(frameIdRef.current);
-      frameIdRef.current = null;
-      if (!document.hidden) {
-        frameIdRef.current = requestAnimationFrame(tick);
+      if (document.hidden || !lines.length) {
+        if (frameId !== null) cancelAnimationFrame(frameId);
+        frameId = null;
+        lastFrameTime = null;
+        pointer.speed = 0;
+        pointer.pending = false;
+        pointer.initialized = false;
+      } else if (frameId === null) {
+        frameId = requestAnimationFrame(tick);
       }
     }
 
-    function onResize() {
-      setSize();
-      setLines();
-      syncAnimation();
-    }
-    function onMouseMove(e) {
-      updateMouse(e.clientX, e.clientY);
-    }
-    function onTouchMove(e) {
-      const touch = e.touches[0];
-      updateMouse(touch.clientX, touch.clientY);
-    }
-    function updateMouse(x, y) {
-      const mouse = mouseRef.current,
-        b = container.getBoundingClientRect();
-      mouse.x = x - b.left;
-      mouse.y = y - b.top;
-      if (!mouse.set) {
-        mouse.sx = mouse.x;
-        mouse.sy = mouse.y;
-        mouse.lx = mouse.x;
-        mouse.ly = mouse.y;
-        mouse.set = true;
-      }
+    function queuePointer(x, y) {
+      pointer.clientX = x;
+      pointer.clientY = y;
+      pointer.pending = true;
     }
 
-    setSize();
-    setLines();
-    const resizeObserver = new ResizeObserver(onResize);
+    function onMouseMove(event) {
+      queuePointer(event.clientX, event.clientY);
+    }
+
+    function onTouchMove(event) {
+      const touch = event.touches[0];
+      if (touch) queuePointer(touch.clientX, touch.clientY);
+    }
+
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    syncAnimation();
     document.addEventListener('visibilitychange', syncAnimation);
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', resize);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('touchmove', onTouchMove, { passive: true });
 
     return () => {
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', syncAnimation);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('touchmove', onTouchMove);
-      cancelAnimationFrame(frameIdRef.current);
+      if (frameId !== null) cancelAnimationFrame(frameId);
     };
   }, []);
 
