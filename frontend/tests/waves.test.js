@@ -25,6 +25,7 @@ function mountWaves({ hidden = false, reducedMotion = false, width = 320, height
     beginPath() {},
     moveTo(x, y) { coordinates.push([x, y]); },
     lineTo(x, y) { coordinates.push([x, y]); },
+    quadraticCurveTo(controlX, controlY, x, y) { coordinates.push([controlX, controlY], [x, y]); },
     stroke() { paths.push(coordinates); },
   };
   const canvas = { getContext: () => ctx, style: {} };
@@ -119,7 +120,7 @@ test("waves pause in hidden tabs and resume after visibility and resize changes"
 
 test("large canvases have a bounded backing buffer and pointer events share a bounds read", () => {
   const waves = mountWaves({ width: 3200, height: 1800 });
-  assert.ok(waves.canvas.width * waves.canvas.height <= 480_000);
+  assert.ok(waves.canvas.width * waves.canvas.height <= 1920 * 1080);
   const move = waves.listeners.get("mousemove");
   const initialReads = waves.boundsReads;
   move({ clientX: 100, clientY: 100 });
@@ -131,11 +132,11 @@ test("large canvases have a bounded backing buffer and pointer events share a bo
   waves.cleanup();
 });
 
-test("a 1080p viewport renders the waves into a smaller backing buffer", () => {
+test("a 1080p viewport draws waves at full resolution", () => {
   const waves = mountWaves({ width: 1920, height: 1080 });
-  assert.equal(waves.canvas.width, 640);
-  assert.equal(waves.canvas.height, 360);
-  assert.equal(waves.canvas.style.imageRendering, "pixelated");
+  assert.equal(waves.canvas.width, 1920);
+  assert.equal(waves.canvas.height, 1080);
+  assert.equal(waves.canvas.style.imageRendering, undefined);
   waves.cleanup();
 });
 

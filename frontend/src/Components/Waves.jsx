@@ -78,9 +78,9 @@ class Noise {
 
 const REFERENCE_FRAME_MS = 1000 / 60;
 const POINTER_RADIUS = 125;
-const MAX_CANVAS_PIXELS = 1280 * 1000;
-const MAX_COLUMNS = 182;
-const MAX_ROWS = 84;
+const MAX_CANVAS_PIXELS = 1920 * 1080;
+const MAX_COLUMNS = 84;
+const MAX_ROWS = 28;
 
 const Waves = ({
   lineColor = 'black',
@@ -149,17 +149,15 @@ const Waves = ({
         return;
       }
 
-      // Keep the backing buffer and vertex count bounded as the viewport grows.
+      // Match the viewport up to 1080p so fine strokes do not need scaling.
       const rasterScale = Math.min(1, Math.sqrt(MAX_CANVAS_PIXELS / (width * height)));
       canvas.width = Math.max(1, Math.floor(width * rasterScale));
       canvas.height = Math.max(1, Math.floor(height * rasterScale));
-      // Fast sampling helps when software rendering has to enlarge the image substantially.
-      canvas.style.imageRendering = rasterScale < 0.5 ? 'pixelated' : '';
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
 
-      const { xGap, yGap } = configRef.current;
+      const { waveAmpY, xGap, yGap } = configRef.current;
       const paddedWidth = width + 200;
-      const paddedHeight = height + 30;
+      const paddedHeight = height + Math.max(30, Math.abs(waveAmpY) * 2);
       const columnGap = Math.max(xGap, width < 768 ? 24 : 16);
       const rowGap = Math.max(yGap, 28);
       const columns = Math.min(MAX_COLUMNS, Math.ceil(paddedWidth / columnGap));
@@ -221,7 +219,7 @@ const Waves = ({
 
     function drawLines(frameStep) {
       const { lineColor, waveSpeedX, waveSpeedY, waveAmpX, waveAmpY, friction, tension, maxCursorMove } = configRef.current;
-      const timeX = waveTime * waveSpeedX;
+      const timeX = waveTime * waveSpeedX * 0.002;
       const timeY = waveTime * waveSpeedY;
       const damping = Math.pow(friction, frameStep);
       const spring = tension * frameStep;
@@ -234,27 +232,20 @@ const Waves = ({
       ctx.strokeStyle = lineColor;
 
       for (const points of lines) {
-        const dx = points[0].x - pointer.x;
+        const columnX = points[0].x;
+        const sampleX = columnX * 0.002 + timeX;
+        const dx = columnX - pointer.x;
         const dxSquared = dx * dx;
         const nearPointer = strength > 0 && dxSquared < radiusSquared;
         const last = points.length - 1;
+        let previousX = 0;
+        let previousY = 0;
 
         for (let index = 0; index <= last; index++) {
           const point = points[index];
-          const move = noise.perlin2((point.x + timeX) * 0.002, (point.y + timeY) * 0.0015) * 12;
-          const x = point.x + Math.cos(move) * waveAmpX;
-          const y = point.y + Math.sin(move) * waveAmpY;
+          const move = noise.perlin2(sampleX, (point.y + timeY) * 0.0015) * 12;
 
-          if (index === 0) {
-            ctx.moveTo(x, y);
-            continue;
-          }
-          if (index === last) {
-            ctx.lineTo(x, y);
-            continue;
-          }
-
-          if (nearPointer) {
+          if (nearPointer && index > 0 && index < last) {
             const dy = point.y - pointer.y;
             const distanceSquared = dxSquared + dy * dy;
             if (distanceSquared < radiusSquared) {
@@ -278,8 +269,18 @@ const Waves = ({
             }
           }
 
-          ctx.lineTo(x + point.cursorX, y + point.cursorY);
+          const x = columnX + Math.cos(move) * waveAmpX + point.cursorX;
+          const y = point.y + Math.sin(move) * waveAmpY + point.cursorY;
+          if (index === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            // Adjacent segments meet halfway between control points with the same tangent.
+            ctx.quadraticCurveTo(previousX, previousY, (previousX + x) / 2, (previousY + y) / 2);
+          }
+          previousX = x;
+          previousY = y;
         }
+        ctx.lineTo(previousX, previousY);
       }
 
       ctx.stroke();
