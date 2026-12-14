@@ -1,9 +1,11 @@
 import { useContext, useRef, useState } from "react";
+import { preload } from "react-dom";
 import axios from "../utils/axios";
 import { toast } from "react-toastify";
 import { Check } from "lucide-react";
 import { AppContent } from "../Context/AppContent.js";
 import { AVATAR_PRESETS, getAvatarPreset } from "../../../shared/avatarPresets.mjs";
+import { getAvatarImageUrl } from "../utils/avatarImageUrl.js";
 import UserAvatar from "./UserAvatar.jsx";
 
 export default function AvatarPicker({ disabled = false }) {
@@ -15,6 +17,12 @@ export default function AvatarPicker({ disabled = false }) {
   const triggerRef = useRef(null);
   const savedId = getAvatarPreset(userData?.avatarId)?.id || "";
   const previewUser = open ? { ...userData, avatarId: selected } : userData;
+
+  if (userData?.isAccountVerified) {
+    for (const { image } of AVATAR_PRESETS) {
+      preload(getAvatarImageUrl(image), { as: "image", fetchPriority: "low" });
+    }
+  }
 
   const close = () => {
     setOpen(false);
