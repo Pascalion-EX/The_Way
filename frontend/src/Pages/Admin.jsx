@@ -139,16 +139,16 @@ const Admin = () => {
     }
   };
 
-  const handleSaveRoles = async (user, role) => {
+  const handleSaveRole = async (user, role) => {
     try {
       const { data } = await axios.patch(
         `${backendUrl}/api/admin/users/${user._id}/roles`,
-        { role },
+        { role: [role] },
         { withCredentials: true }
       );
 
       if (!data.success) {
-        toast.error(data.message || "Failed to update roles");
+        toast.error(data.message || "Failed to update role");
         return false;
       }
 
@@ -166,7 +166,7 @@ const Admin = () => {
       await getUserData();
       return true;
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to update roles");
+      toast.error(error.response?.data?.message || "Failed to update role");
       return false;
     }
   };
@@ -445,7 +445,7 @@ const Admin = () => {
                             >
                               {formatRole(user.role)}
                             </span>
-                            <UserRoleEditor user={user} onSave={handleSaveRoles} canEditAllRoles={hasProtectedAccountRole(userData?.role)} />
+                            <UserRoleEditor user={user} onSave={handleSaveRole} canEditAllRoles={hasProtectedAccountRole(userData?.role)} />
                           </td>
 
                           <td className="px-4 py-4">
@@ -572,25 +572,20 @@ const UserClassEditor = ({ user, onSave }) => {
 
 const UserRoleEditor = ({ user, onSave, canEditAllRoles = false }) => {
   const [editing, setEditing] = useState(false);
-  const [selectedRoles, setSelectedRoles] = useState([]);
+  const [selectedRole, setSelectedRole] = useState("");
   const [saving, setSaving] = useState(false);
+  const assignableRoles = canEditAllRoles ? userRoles : userRoles.filter((role) => !hasProtectedAccountRole(role));
+  const canSave = !saving && assignableRoles.includes(selectedRole);
 
   if (hasProtectedAccountRole(user.role) && !canEditAllRoles) {
     return <p className="mt-2 text-xs text-gray-500">Roles locked for this protected account.</p>;
   }
 
-  const toggleRole = (role) => {
-    setSelectedRoles((prev) => {
-      if (prev.includes(role)) return prev.filter((value) => value !== role);
-      if (role === "unAssigned") return [role];
-      return [...prev.filter((value) => value !== "unAssigned"), role];
-    });
-  };
-
   const save = async () => {
+    if (!canSave) return;
     setSaving(true);
     try {
-      if (await onSave(user, selectedRoles)) setEditing(false);
+      if (await onSave(user, selectedRole)) setEditing(false);
     } finally {
       setSaving(false);
     }
@@ -600,35 +595,41 @@ const UserRoleEditor = ({ user, onSave, canEditAllRoles = false }) => {
     return (
       <button
         type="button"
-        aria-label={`Edit roles for ${user.name || user.email}`}
+        aria-label={`Edit role for ${user.name || user.email}`}
         onClick={() => {
           const roles = Array.isArray(user.role) ? user.role : user.role ? [user.role] : [];
-          setSelectedRoles([...new Set(roles.map((role) => /^leader$/i.test(role) ? "servant" : role))]);
+          const currentRoles = [...new Set(roles.map((role) => /^leader$/i.test(role) ? "servant" : role))];
+          setSelectedRole(currentRoles.length === 1 && assignableRoles.includes(currentRoles[0]) ? currentRoles[0] : "");
           setEditing(true);
         }}
         className="mt-2 block text-xs font-semibold text-blue-600 hover:text-blue-800"
       >
-        Edit roles
+        Edit role
       </button>
     );
   }
 
   return (
     <div className="mt-3 min-w-48 rounded-xl border border-gray-200 bg-white p-3">
-      <fieldset disabled={saving}>
-        <legend className="mb-2 text-xs font-semibold">Assign roles</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {userRoles.map((role) => (
-            <label key={role} className="flex items-center gap-2 text-xs capitalize">
-              <input type="checkbox" checked={selectedRoles.includes(role)} onChange={() => toggleRole(role)} />
-              {role === "unAssigned" ? "Unassigned" : role}
-            </label>
+      <label className="block text-xs font-semibold">
+        Assign role
+        <select
+          value={selectedRole}
+          onChange={(event) => setSelectedRole(event.target.value)}
+          disabled={saving}
+          className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="" disabled>Choose one role</option>
+          {assignableRoles.map((role) => (
+            <option key={role} value={role}>
+              {role === "unAssigned" ? "Unassigned" : role.charAt(0).toUpperCase() + role.slice(1)}
+            </option>
           ))}
-        </div>
-      </fieldset>
+        </select>
+      </label>
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={save} disabled={saving || selectedRoles.length === 0} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-          {saving ? "Saving..." : "Save roles"}
+        <button type="button" onClick={save} disabled={!canSave} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+          {saving ? "Saving..." : "Save role"}
         </button>
         <button type="button" onClick={() => setEditing(false)} disabled={saving} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold disabled:opacity-50">
           Cancel

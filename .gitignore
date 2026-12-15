@@ -5,6 +5,7 @@ backend/.env
 frontend/.env
 node_modules/
 ./tests
+/backend/tests/adminRoleEditing.test.js
 shared/*
 !shared/attendanceAccess.mjs
 !shared/pageAccess.mjs

@@ -196,12 +196,8 @@ export const updateUserRolesByAdmin = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid user ID" });
     }
 
-    if (!Array.isArray(role) || role.length === 0 || role.some((value) => !assignableRoles.includes(value))) {
-      return res.status(400).json({ success: false, message: "Select at least one valid role" });
-    }
-
-    if (role.includes("unAssigned") && role.length > 1) {
-      return res.status(400).json({ success: false, message: "Unassigned cannot be combined with other roles" });
+    if (!Array.isArray(role) || role.length !== 1 || !assignableRoles.includes(role[0])) {
+      return res.status(400).json({ success: false, message: "Select exactly one valid role" });
     }
 
     const targetUser = await userModel.findById(id).select("role");
@@ -209,19 +205,23 @@ export const updateUserRolesByAdmin = async (req, res) => {
       return res.status(404).json({ success: false, message: "User to update was not found" });
     }
 
-    const canEditAllRoles = hasProtectedAccountRole(currentUser.role);
-    if (hasProtectedAccountRole(targetUser.role) && !canEditAllRoles) {
-      return res.status(403).json({ success: false, message: "Only Pascal and Pamela users can change this account's roles" });
-    }
-
     const userFilter = { _id: id };
-    if (!canEditAllRoles) {
+    if (!hasProtectedAccountRole(currentUser.role)) {
+      if (hasProtectedAccountRole(targetUser.role)) {
+        return res.status(403).json({ success: false, message: "Only Pascal and Pamela users can change this account's roles" });
+      }
+      if (hasProtectedAccountRole(role)) {
+        return res.status(403).json({ success: false, message: "Only Pascal and Pamela users can assign these roles" });
+      }
       userFilter.role = mongoose.trusted({ $nin: PROTECTED_ACCOUNT_ROLE_PATTERNS });
+    } else if (String(currentUser._id) === String(targetUser._id)) {
+      // A concurrent demotion must take effect before any later self-edit.
+      userFilter.role = mongoose.trusted({ $in: PROTECTED_ACCOUNT_ROLE_PATTERNS });
     }
 
     const user = await userModel.findOneAndUpdate(
       userFilter,
-      { $set: { role: [...new Set(role)] } },
+      { $set: { role } },
       { returnDocument: "after", runValidators: true }
     ).select("-password -verifyOtp -resetOtp -verifyOtpAttempts -resetOtpAttempts -verifyOtpGeneration -resetOtpGeneration -verifyOtpExpireAt -resetOtpExpireAt -emailJobs");
 
@@ -229,7 +229,7 @@ export const updateUserRolesByAdmin = async (req, res) => {
       return res.status(409).json({ success: false, message: "Account changed. Please reload and try again." });
     }
 
-    return res.status(200).json({ success: true, message: "User roles updated successfully", user });
+    return res.status(200).json({ success: true, message: "User role updated successfully", user });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }

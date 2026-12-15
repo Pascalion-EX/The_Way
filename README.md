@@ -228,9 +228,9 @@ Authorized administrators can:
 - Prevent self-deletion at the backend level
 
 Accounts with the `pascal` or `pamela` role cannot be deleted, including accounts
-that also hold other roles. Pascal and Pamela users can change any account's
-roles, including their own and each other's. Other administrators cannot change
-the roles of Pascal or Pamela accounts. The API and admin dashboard enforce
+that also hold other roles. Only Pascal and Pamela users can assign either of
+these roles or change the roles of an account that already holds one. They can
+edit their own roles and each other's roles. The API and admin dashboard enforce
 these permissions.
 
 ---
@@ -342,10 +342,12 @@ admin
 servant
 parent
 pamela
-unAssined
+unAssigned
 ```
 
-A user can hold multiple roles because `role` is stored as an array.
+New users start with the `unAssigned` role. Role assignments use an array with
+exactly one role. When editing a legacy account with multiple roles, choose the
+role to keep before saving.
 
 ### Intended Backend Permissions
 
