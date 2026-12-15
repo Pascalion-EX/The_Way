@@ -64,9 +64,8 @@ const Info = () => {
               Duty of God's Shield fulfilled
             </div>
 
-            <h1   className="max-w-4xl text-4xl font-black tracking-[-0.045em] text-gray-950 sm:text-5xl md:text-6xl lg:text-7xl"
-  style={{ fontFamily: '"League Spartan", sans-serif' }}>
-              I AM <span className="block text-amber-500">THE WAY</span>
+            <h1 className="font-showclick max-w-4xl text-4xl font-black tracking-[-0.045em] text-gray-950 sm:text-5xl md:text-6xl lg:text-7xl">
+              I AM <span className="font-showclick block text-amber-500">THE WAY</span>
               THE TRUTH AND THE LIFE
             </h1>
 
@@ -93,7 +92,7 @@ const Info = () => {
           <section id="about" className="scroll-mt-28 py-16">
             <div className="mb-10 text-center">
 
-              <h2 className="mt-3 text-3xl font-black text-gray-950 sm:text-4xl">
+              <h2 className="font-showclick mt-3 text-3xl font-black text-gray-950 sm:text-4xl">
                 “If anyone causes one of these little ones—those who believe in me—to stumble, it would be better for them to have a large millstone hung around their neck and to be drowned in the depths of the sea" Matthew 18:6
               </h2>
             </div>

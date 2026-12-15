@@ -6,21 +6,40 @@ import {
   Routes,
 } from "react-router-dom";
 
+function lazyWithShowclick(loadPage, { desktopOnly = false } = {}) {
+  return lazy(async () => {
+    const fonts = globalThis.document?.fonts;
+    if (!fonts || (desktopOnly && !globalThis.matchMedia?.("(min-width: 64rem)").matches)) {
+      return loadPage();
+    }
+
+    // Load the font alongside the page and keep the wait bounded on slow connections.
+    const [page] = await Promise.all([
+      loadPage(),
+      Promise.race([
+        fonts.load('1em "Showclick"').catch(() => undefined),
+        new Promise((resolve) => setTimeout(resolve, 1_000)),
+      ]),
+    ]);
+    return page;
+  });
+}
+
 const Login = lazy(() => import("./Pages/Login"));
 const PrivacyPolicy = lazy(() => import("./Pages/PrivacyPolicy.jsx"));
 const TermsOfService = lazy(() => import("./Pages/TermsOfService.jsx"));
 const Home = lazy(() => import("./Pages/Home"));
 const Calendar = lazy(() => import("./Pages/Calendar.jsx"));
-const Lessons = lazy(() => import("./Pages/Lessons"));
+const Lessons = lazyWithShowclick(() => import("./Pages/Lessons"), { desktopOnly: true });
 const Curriculum = lazy(() => import("./Pages/Curriculum.jsx"));
 const EmailVerify = lazy(() => import("./Pages/EmailVerify"));
 const ResetPassword = lazy(() => import("./Pages/ResetPassword"));
 const CreateLesson = lazy(() => import("./Pages/CreateLesson"));
 const LessonViewer = lazy(() => import("./Pages/LessonViewer"));
 const EditLesson = lazy(() => import("./Pages/EditLesson.jsx"));
-const Camp = lazy(() => import("./Pages/Camps.jsx"));
+const Camp = lazyWithShowclick(() => import("./Pages/Camps.jsx"), { desktopOnly: true });
 const CreateCamp = lazy(() => import("./Pages/Createcamp.jsx"));
-const Games = lazy(() => import("./Pages/Games.jsx"));
+const Games = lazyWithShowclick(() => import("./Pages/Games.jsx"), { desktopOnly: true });
 const Chants = lazy(() => import("./Pages/Chants.jsx"));
 const ChantViewer = lazy(() => import("./Pages/ChantViewer.jsx"));
 const CreateChant = lazy(() => import("./Pages/CreateChant.jsx"));
@@ -30,10 +49,10 @@ const PrayerEditor = lazy(() => import("./Pages/PrayerEditor.jsx"));
 const CampDetails = lazy(() => import("./Pages/CampDetails.jsx"));
 const Profile = lazy(() => import("./Pages/Profile.jsx"));
 const Admin = lazy(() => import("./Pages/Admin.jsx"));
-const Activities = lazy(() => import("./Pages/Activities.jsx"));
+const Activities = lazyWithShowclick(() => import("./Pages/Activities.jsx"), { desktopOnly: true });
 const YearOneToThreeActivities = lazy(() => import("./Pages/YearOneToThreeActivities.jsx"));
 const CreateGame = lazy(() => import("./Pages/Creategame.jsx"));
-const Info = lazy(() => import("./Pages/Info.jsx"));
+const Info = lazyWithShowclick(() => import("./Pages/Info.jsx"));
 const GameViewer = lazy(() => import("./Pages/GamesViewer.jsx"));
 const CreateEvent = lazy(() => import("./Pages/CreateEvent"));
 const EditEvent = lazy(() => import("./Pages/EditEvent.jsx"));

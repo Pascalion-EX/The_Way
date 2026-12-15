@@ -71,6 +71,20 @@
 *{
     font-family: "Nunito", sans-serif;
 }
+
+/* Showclick attribution is included in public/font-credits.txt. */
+@font-face {
+  font-family: "Showclick";
+  src: url("./assets/fonts/Showclick.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+}
+
+.font-showclick {
+  font-family: "Showclick", "Nunito", sans-serif;
+}
+
 .pixel-wave {
   position: absolute;
   bottom: 0;

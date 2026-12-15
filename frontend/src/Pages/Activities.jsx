@@ -87,7 +87,7 @@ const Activities = () => {
               Saint George Church Activities
             </p>
 
-            <h1 className="mt-5 text-5xl font-semibold leading-tight text-gray-900">
+            <h1 className="font-showclick mt-5 text-5xl font-semibold leading-tight text-gray-900">
               Let everything you do be done in love.
             </h1>
           </div>

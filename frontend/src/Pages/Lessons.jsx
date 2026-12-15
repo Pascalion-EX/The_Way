@@ -181,7 +181,7 @@ const Lessons = () => {
                 Lessons
               </p>
 
-              <h1 className="mt-5 text-5xl font-semibold leading-tight text-gray-900">
+              <h1 className="font-showclick mt-5 text-5xl font-semibold leading-tight text-gray-900">
               An intelligent heart
               acquires knowledge,
               and the ear of the wise

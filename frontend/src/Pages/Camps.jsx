@@ -339,7 +339,7 @@ const handleNotifySubmit = async (e) => {
                 Saint George Church Trips & Camps
               </p>
 
-              <h1 className="mt-5 text-5xl font-semibold leading-tight text-gray-900">
+              <h1 className="font-showclick mt-5 text-5xl font-semibold leading-tight text-gray-900">
                 A Trip of labour with Christ.
               </h1>
             </div>
