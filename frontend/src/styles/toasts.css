@@ -1,0 +1,80 @@
+.Toastify__toast-container.app-toasts {
+  --toastify-z-index: 99999;
+  --toastify-toast-offset: 1rem;
+  top: var(--toastify-toast-top);
+  left: auto;
+  width: min(23rem, 100% - var(--toastify-toast-left) - var(--toastify-toast-right));
+}
+
+.app-toasts .Toastify__toast {
+  width: 100%;
+  min-height: 3.75rem;
+  margin-bottom: 0.625rem;
+  padding: 0.75rem 3.25rem 0.75rem 0.875rem;
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 1.125rem;
+  background: linear-gradient(115deg, rgb(255 255 255 / 92%), rgb(243 245 255 / 78%));
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    0 0 0 1px rgb(53 60 108 / 7%),
+    0 8px 28px rgb(35 41 84 / 12%);
+  color: #20263e;
+  font: 600 1rem/1.4 "Nunito", sans-serif;
+}
+
+.app-toasts .Toastify__toast--success { --accent-color: #087957; }
+.app-toasts .Toastify__toast--error { --accent-color: #c33352; }
+.app-toasts .Toastify__toast--warning { --accent-color: #a55a06; }
+
+.app-toasts .Toastify__toast-icon {
+  width: 2.125rem;
+  height: 2.125rem;
+  display: grid;
+  place-items: center;
+  margin-inline-end: 0.75rem;
+  border-radius: 50%;
+  color: var(--accent-color, #5046ce);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  animation: none;
+}
+
+.app-toasts .Toastify__close-button {
+  display: grid;
+  place-items: center;
+  top: 50%;
+  right: 0.5rem;
+  translate: 0 -50%;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: #606880;
+  opacity: 1;
+  transition: background-color 120ms;
+}
+
+.app-toasts .Toastify__close-button:hover {
+  background: rgb(45 52 92 / 8%);
+}
+
+.app-toasts .Toastify__close-button:focus-visible {
+  outline: 2px solid #5046ce;
+}
+
+@keyframes toast-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes toast-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.toast-enter { animation: toast-fade 160ms ease-out both; }
+.toast-exit { animation: toast-fade-out 600ms linear both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter { animation-duration: 1ms; }
+  .toast-exit { animation-duration: 150ms; }
+}

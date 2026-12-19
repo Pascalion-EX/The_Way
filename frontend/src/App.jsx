@@ -65,11 +65,26 @@ const EditGame = lazy(() => import("./Pages/EditGame"));
 import ProtectedRoute from "./Components/ProtectedRoute.jsx";
 import CalendarFloatingButton from "./Components/CalendarFloatingButton.jsx";
 const VideoRequests = lazy(() => import("./Pages/VideoRequests"));
-import { ToastContainer } from "react-toastify";
+import { CircleAlert, CircleCheck, Info as InfoIcon, TriangleAlert } from "lucide-react";
+import { cssTransition, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import "./styles/toasts.css";
 import Footer from "./Components/footer";
 import Waves from "./Components/Waves.jsx";
 import { pulseButton } from "./utils/buttonPulse.js";
+
+const toastIcons = {
+  success: CircleCheck,
+  error: CircleAlert,
+  warning: TriangleAlert,
+  info: InfoIcon,
+};
+
+const toastTransition = cssTransition({
+  enter: "toast-enter",
+  exit: "toast-exit",
+  collapseDuration: 120,
+});
 
 /*
   Layout used after authentication.
@@ -108,10 +123,16 @@ const App = () => {
           yGap={20}
         />
       </div>
-      <ToastContainer 
+      <ToastContainer
         position="top-right"
-        autoClose={3000}
-        className="!z-[99999]"
+        autoClose={2000}
+        className="app-toasts"
+        hideProgressBar
+        transition={toastTransition}
+        icon={({ type }) => {
+          const Icon = toastIcons[type] ?? InfoIcon;
+          return <Icon size={20} aria-hidden="true" />;
+        }}
       />
 
       <div className="app-content relative z-10 flex flex-1 flex-col">
