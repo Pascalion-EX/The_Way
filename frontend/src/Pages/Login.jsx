@@ -400,6 +400,7 @@ const roleOptions = [
                   </label>
                 </div>
               )}
+              <div className="w-full">
                 <div className="relative w-full">
                   <input
                     type={showPassword ? "text" : "password"}
@@ -470,12 +471,13 @@ const roleOptions = [
                   >
                     {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
                   </button>
-                  {state === "Login" && (
-                    <p id="login-password-error" aria-live="polite" className="mt-2 min-h-5 text-sm text-red-700">
-                      {invalidCredentials && "Invalid email or password."}
-                    </p>
-                  )}
                 </div>
+                {state === "Login" && (
+                  <p id="login-password-error" aria-live="polite" className="mt-2 min-h-5 text-sm text-red-700">
+                    {invalidCredentials && "Invalid email or password."}
+                  </p>
+                )}
+              </div>
 {state === "Sign Up" && <p id="password-guidance" className="text-xs text-gray-600">{PASSWORD_HINT}</p>}
 {state === "Sign Up" && (
   <div className="relative w-full">
